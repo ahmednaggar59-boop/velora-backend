@@ -17,9 +17,11 @@ app.use(cors({
     'http://127.0.0.1:5500',
     'http://localhost:3000',
     'https://velora-backend-gz1i.onrender.com',
+    'https://velora-6xu.pages.dev',
     /^https:\/\/.*\.netlify\.app$/,
     /^https:\/\/.*\.vercel\.app$/,
-    /^https:\/\/.*\.netlify\.com$/
+    /^https:\/\/.*\.netlify\.com$/,
+    /^https:\/\/.*\.pages\.dev$/
   ],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
