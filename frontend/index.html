@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a1a">
 <title>VELORA | عالم الجمال الفاخر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,15 +28,23 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+html, body {
+  overflow-x: hidden !important;
+  width: 100% !important;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   font-family: 'Cairo', sans-serif;
   background: var(--cream);
   color: var(--dark);
   line-height: 1.6;
-  overflow-x: hidden;
+  position: relative;
 }
 
 .container { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+img { max-width: 100%; height: auto; display: block; }
 
 /* Header */
 .header {
@@ -95,14 +104,20 @@ body {
   color: var(--dark);
   position: relative;
   transition: var(--transition);
+  padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .icon-btn:hover { color: var(--gold); }
 
 .cart-badge {
   position: absolute;
-  top: -8px;
-  right: -8px;
+  top: 2px;
+  right: 2px;
   background: var(--gold);
   color: var(--white);
   font-size: 11px;
@@ -113,6 +128,69 @@ body {
   align-items: center;
   justify-content: center;
 }
+
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--dark);
+  padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-nav {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: 280px;
+  height: 100vh;
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+  z-index: 1001;
+  padding: 80px 30px 30px;
+  transition: var(--transition);
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mobile-nav.active { right: 0; display: flex; }
+
+.mobile-nav a {
+  display: block;
+  color: var(--dark);
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 500;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--gray-light);
+  cursor: pointer;
+}
+
+.mobile-nav-close {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+}
+
+.overlay.active { display: block; }
 
 /* Hero */
 .hero {
@@ -156,39 +234,22 @@ body {
   cursor: pointer;
   transition: var(--transition);
   font-family: 'Cairo', sans-serif;
+  min-height: 44px;
 }
 
 .btn:hover { background: var(--gold-dark); transform: translateY(-2px); }
 
-.btn-outline {
-  background: transparent;
-  border: 2px solid var(--gold);
-  color: var(--gold);
-}
-
+.btn-outline { background: transparent; border: 2px solid var(--gold); color: var(--gold); }
 .btn-outline:hover { background: var(--gold); color: var(--white); }
 
-/* Categories */
+/* Section */
 .section { padding: 60px 0; }
-
-.section-title {
-  text-align: center;
-  margin-bottom: 40px;
-}
-
-.section-title h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: 36px;
-  margin-bottom: 10px;
-}
-
+.section-title { text-align: center; margin-bottom: 40px; }
+.section-title h2 { font-family: 'Playfair Display', serif; font-size: 36px; margin-bottom: 10px; }
 .section-title p { color: var(--gray); }
 
-.categories-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
-}
+/* Categories */
+.categories-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
 
 .category-card {
   background: var(--white);
@@ -200,25 +261,11 @@ body {
 }
 
 .category-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
-
-.category-card img {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-}
-
-.category-card h3 {
-  padding: 15px;
-  text-align: center;
-  font-size: 16px;
-}
+.category-card img { width: 100%; height: 200px; object-fit: cover; }
+.category-card h3 { padding: 15px; text-align: center; font-size: 16px; }
 
 /* Products */
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 25px;
-}
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
 
 .product-card {
   background: var(--white);
@@ -226,7 +273,6 @@ body {
   overflow: hidden;
   box-shadow: var(--shadow);
   transition: var(--transition);
-  position: relative;
 }
 
 .product-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
@@ -238,13 +284,7 @@ body {
   cursor: pointer;
 }
 
-.product-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: var(--transition);
-}
-
+.product-image img { width: 100%; height: 100%; object-fit: cover; transition: var(--transition); }
 .product-card:hover .product-image img { transform: scale(1.05); }
 
 .product-badge {
@@ -276,43 +316,15 @@ body {
   transition: var(--transition);
 }
 
-.wishlist-btn:hover { color: var(--error); }
-.wishlist-btn.active { color: var(--error); }
+.wishlist-btn:hover, .wishlist-btn.active { color: var(--error); }
 
 .product-info { padding: 20px; }
-
-.product-info h3 {
-  font-size: 16px;
-  margin-bottom: 8px;
-  cursor: pointer;
-}
-
+.product-info h3 { font-size: 16px; margin-bottom: 8px; cursor: pointer; }
 .product-info h3:hover { color: var(--gold); }
-
-.product-rating {
-  color: var(--gold);
-  font-size: 14px;
-  margin-bottom: 10px;
-}
-
-.product-price {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.price-current {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--dark);
-}
-
-.price-old {
-  font-size: 14px;
-  color: var(--gray);
-  text-decoration: line-through;
-}
+.product-rating { color: var(--gold); font-size: 14px; margin-bottom: 10px; }
+.product-price { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+.price-current { font-size: 20px; font-weight: 700; color: var(--dark); }
+.price-old { font-size: 14px; color: var(--gray); text-decoration: line-through; }
 
 .add-to-cart-btn {
   width: 100%;
@@ -325,6 +337,7 @@ body {
   font-weight: 600;
   transition: var(--transition);
   font-family: 'Cairo', sans-serif;
+  min-height: 44px;
 }
 
 .add-to-cart-btn:hover { background: var(--gold); }
@@ -335,6 +348,7 @@ body {
   top: 0;
   left: -450px;
   width: 450px;
+  max-width: 100%;
   height: 100vh;
   background: var(--white);
   box-shadow: var(--shadow-lg);
@@ -361,48 +375,34 @@ body {
   border: none;
   font-size: 24px;
   cursor: pointer;
-}
-
-.cart-items {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px;
-}
-
-.cart-item {
-  display: flex;
-  gap: 15px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--gray-light);
-}
-
-.cart-item img {
-  width: 80px;
-  height: 80px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.cart-item-info { flex: 1; }
-
-.cart-item-info h4 { font-size: 14px; margin-bottom: 5px; }
-
-.cart-item-info .price { color: var(--gold); font-weight: 600; }
-
-.qty-controls {
+  min-width: 44px;
+  min-height: 44px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 8px;
+  justify-content: center;
 }
 
+.cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+.cart-item { display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid var(--gray-light); }
+.cart-item img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-info h4 { font-size: 14px; margin-bottom: 5px; word-break: break-word; }
+.cart-item-info .price { color: var(--gold); font-weight: 600; }
+.qty-controls { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+
 .qty-btn {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--gray-light);
   background: var(--white);
   cursor: pointer;
   border-radius: 4px;
+  min-width: 32px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
 }
 
 .remove-btn {
@@ -411,20 +411,15 @@ body {
   color: var(--error);
   cursor: pointer;
   font-size: 14px;
-}
-
-.cart-footer {
-  padding: 20px;
-  border-top: 1px solid var(--gray-light);
-}
-
-.cart-total {
+  min-width: 32px;
+  min-height: 32px;
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 15px;
-  font-size: 18px;
-  font-weight: 700;
+  align-items: center;
+  justify-content: center;
 }
+
+.cart-footer { padding: 20px; border-top: 1px solid var(--gray-light); }
+.cart-total { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 18px; font-weight: 700; }
 
 .checkout-btn {
   width: 100%;
@@ -437,6 +432,7 @@ body {
   font-weight: 600;
   cursor: pointer;
   font-family: 'Cairo', sans-serif;
+  min-height: 44px;
 }
 
 /* Modal */
@@ -448,6 +444,7 @@ body {
   z-index: 2000;
   align-items: center;
   justify-content: center;
+  padding: 20px;
 }
 
 .modal.active { display: flex; }
@@ -457,18 +454,22 @@ body {
   border-radius: 12px;
   padding: 30px;
   max-width: 500px;
-  width: 90%;
+  width: 100%;
   max-height: 90vh;
   overflow-y: auto;
 }
 
-.form-group { margin-bottom: 15px; }
-
-.form-group label {
-  display: block;
-  margin-bottom: 5px;
-  font-weight: 500;
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
 }
+
+.modal-header h2 { font-family: 'Playfair Display', serif; }
+
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
 
 .form-group input,
 .form-group textarea,
@@ -479,13 +480,12 @@ body {
   border-radius: 4px;
   font-family: 'Cairo', sans-serif;
   font-size: 14px;
+  min-height: 44px;
 }
 
 .form-group input:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: var(--gold);
-}
+.form-group textarea:focus,
+.form-group select:focus { outline: none; border-color: var(--gold); }
 
 /* Toast */
 .toast-container {
@@ -493,6 +493,7 @@ body {
   top: 20px;
   right: 20px;
   z-index: 3000;
+  max-width: calc(100% - 40px);
 }
 
 .toast {
@@ -539,7 +540,7 @@ body {
 
 .loader-logo span { color: var(--gold); }
 
-/* WhatsApp Float */
+/* WhatsApp */
 .whatsapp-float {
   position: fixed;
   bottom: 30px;
@@ -576,11 +577,7 @@ body {
   margin-bottom: 40px;
 }
 
-.footer h3 {
-  font-family: 'Playfair Display', serif;
-  margin-bottom: 20px;
-  color: var(--gold);
-}
+.footer h3 { font-family: 'Playfair Display', serif; margin-bottom: 20px; color: var(--gold); }
 
 .footer a {
   color: var(--white);
@@ -588,6 +585,7 @@ body {
   display: block;
   margin-bottom: 10px;
   transition: var(--transition);
+  cursor: pointer;
 }
 
 .footer a:hover { color: var(--gold); }
@@ -599,46 +597,109 @@ body {
   color: var(--gray);
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .nav { display: none; }
-  .hero h1 { font-size: 36px; }
-  .cart-sidebar { width: 100%; left: -100%; }
-  .products-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .hero h1 { font-size: 42px; }
+  .products-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  .product-image { height: 250px; }
 }
+
+@media (max-width: 768px) {
+  .hamburger { display: flex; }
+  .nav { display: none; }
+  
+  .header-top { font-size: 11px; padding: 6px 10px; }
+  .logo { font-size: 24px; }
+  .header-main { padding: 12px 15px; }
+  
+  .hero { padding: 50px 15px; }
+  .hero h1 { font-size: 28px; }
+  .hero p { font-size: 15px; }
+  
+  .section { padding: 40px 0; }
+  .section-title h2 { font-size: 26px; }
+  .container { padding: 0 15px; }
+  
+  .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .category-card img { height: 140px; }
+  .category-card h3 { font-size: 14px; padding: 10px; }
+  
+  .products-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .product-image { height: 180px; }
+  .product-info { padding: 12px; }
+  .product-info h3 { font-size: 13px; }
+  .price-current { font-size: 16px; }
+  .price-old { font-size: 12px; }
+  .add-to-cart-btn { font-size: 12px; padding: 10px; }
+  .product-badge { font-size: 10px; padding: 3px 8px; }
+  .wishlist-btn { width: 30px; height: 30px; font-size: 13px; }
+  
+  .cart-sidebar { width: 100%; left: -100%; }
+  
+  .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+  .footer { padding: 40px 0 20px; }
+  
+  .whatsapp-float { width: 50px; height: 50px; font-size: 24px; bottom: 20px; left: 20px; }
+  .loader-logo { font-size: 36px; }
+  .toast-container { top: 10px; right: 10px; left: 10px; max-width: calc(100% - 20px); }
+  .toast { font-size: 14px; padding: 12px 15px; }
+  
+  .product-detail-grid { grid-template-columns: 1fr !important; gap: 25px !important; }
+  .cart-checkout-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
+  .profile-actions-grid { grid-template-columns: 1fr !important; }
+  
+  .filter-bar { flex-direction: column !important; align-items: stretch !important; }
+  .filter-bar input, .filter-bar select { width: 100% !important; min-height: 44px; }
+}
+
+@media (max-width: 480px) {
+  .hero h1 { font-size: 24px; }
+  .hero p { font-size: 14px; }
+  .btn { padding: 12px 24px; font-size: 14px; }
+  .products-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .product-image { height: 150px; }
+  .product-info { padding: 10px; }
+  .product-info h3 { font-size: 12px; margin-bottom: 5px; }
+  .price-current { font-size: 14px; }
+  .add-to-cart-btn { font-size: 11px; padding: 8px; }
+}
+
+.product-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+.cart-checkout-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+.profile-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.filter-bar { display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; justify-content: center; }
 </style>
 </head>
 <body>
 
-<!-- Loader -->
 <div class="loader" id="loader">
   <div class="loader-logo">VELO<span>RA</span></div>
 </div>
 
-<!-- Header -->
 <header class="header">
-  <div class="header-top">
-    🚚 شحن مجاني للطلبات أكثر من 500 ج.م | استخدم كود BEAUTY15 لخصم 15%
-  </div>
+  <div class="header-top">🚚 شحن مجاني للطلبات أكثر من 500 ج.م | استخدم كود BEAUTY15 لخصم 15%</div>
   <div class="header-main">
+    <button class="hamburger" onclick="toggleMobileNav()"><i class="fas fa-bars"></i></button>
     <div class="logo" onclick="navigate('home')">VELO<span>RA</span></div>
     <nav class="nav" id="mainNav"></nav>
     <div class="header-icons">
-      <button class="icon-btn" onclick="navigate('auth')" id="userBtn">
-        <i class="far fa-user"></i>
-      </button>
-      <button class="icon-btn" onclick="toggleCart()">
-        <i class="fas fa-shopping-bag"></i>
-        <span class="cart-badge" id="cartBadge">0</span>
-      </button>
+      <button class="icon-btn" onclick="navigate('auth')" id="userBtn"><i class="far fa-user"></i></button>
+      <button class="icon-btn" onclick="toggleCart()"><i class="fas fa-shopping-bag"></i><span class="cart-badge" id="cartBadge">0</span></button>
     </div>
   </div>
 </header>
 
-<!-- App Container -->
+<div class="overlay" id="overlay" onclick="toggleMobileNav()"></div>
+<nav class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" onclick="toggleMobileNav()">✕</button>
+  <a onclick="navigate('home'); toggleMobileNav()">🏠 الرئيسية</a>
+  <a onclick="navigate('shop'); toggleMobileNav()">🛍️ المتجر</a>
+  <a onclick="navigate('contact'); toggleMobileNav()">📞 تواصل معنا</a>
+  <a onclick="navigate('auth'); toggleMobileNav()">👤 حسابي</a>
+</nav>
+
 <div id="app"></div>
 
-<!-- Cart Sidebar -->
 <div class="cart-sidebar" id="cartSidebar">
   <div class="cart-header">
     <h2>سلة المشتريات</h2>
@@ -646,28 +707,16 @@ body {
   </div>
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-footer">
-    <div class="cart-total">
-      <span>الإجمالي:</span>
-      <span id="cartTotal">0 ج.م</span>
-    </div>
+    <div class="cart-total"><span>الإجمالي:</span><span id="cartTotal">0 ج.م</span></div>
     <button class="checkout-btn" onclick="navigate('checkout')">إتمام الطلب</button>
   </div>
 </div>
 
-<!-- Modal -->
-<div class="modal" id="modal">
-  <div class="modal-content" id="modalContent"></div>
-</div>
-
-<!-- Toast -->
+<div class="modal" id="modal"><div class="modal-content" id="modalContent"></div></div>
 <div class="toast-container" id="toastContainer"></div>
 
-<!-- WhatsApp -->
-<a href="https://wa.me/201000000000" target="_blank" class="whatsapp-float">
-  <i class="fab fa-whatsapp"></i>
-</a>
+<a href="https://wa.me/201000000000" target="_blank" class="whatsapp-float"><i class="fab fa-whatsapp"></i></a>
 
-<!-- Footer -->
 <footer class="footer">
   <div class="container">
     <div class="footer-grid">
@@ -694,31 +743,26 @@ body {
         <p>📍 القاهرة، مصر</p>
       </div>
     </div>
-    <div class="footer-bottom">
-      <p>© 2026 VELORA. جميع الحقوق محفوظة.</p>
-    </div>
+    <div class="footer-bottom"><p>© 2026 VELORA. جميع الحقوق محفوظة.</p></div>
   </div>
-</footer><script>
-// ============ CONFIGURATION ============
-const API_URL = 'http://localhost:5000/api';
-const WHATSAPP_NUMBER = '201000000000';
+</footer>
 
-// ============ STATE MANAGEMENT ============
+<script>
+const API_URL = 'https://velora-backend-gz1i.onrender.com/api';
+
 let state = {
   cart: JSON.parse(localStorage.getItem('cart')) || [],
   user: JSON.parse(localStorage.getItem('user')) || null,
   products: [],
   categories: [],
   currentPage: 'home',
-  filters: { category: '', search: '', sort: '' }
+  filters: { category: '', search: '', sort: '' },
+  appliedDiscount: 0,
+  appliedCouponCode: ''
 };
 
-// ============ INITIALIZATION ============
 window.addEventListener('load', () => {
-  setTimeout(() => {
-    document.getElementById('loader').classList.add('hidden');
-  }, 800);
-  
+  setTimeout(() => document.getElementById('loader').classList.add('hidden'), 800);
   loadCategories();
   loadProducts();
   updateCartUI();
@@ -726,7 +770,11 @@ window.addEventListener('load', () => {
   renderPage('home');
 });
 
-// ============ NAVIGATION ============
+function toggleMobileNav() {
+  document.getElementById('mobileNav').classList.toggle('active');
+  document.getElementById('overlay').classList.toggle('active');
+}
+
 function navigate(page, data = null) {
   state.currentPage = page;
   renderPage(page, data);
@@ -735,56 +783,26 @@ function navigate(page, data = null) {
 
 function renderPage(page, data = null) {
   const app = document.getElementById('app');
-  
   switch(page) {
-    case 'home':
-      app.innerHTML = renderHomePage();
-      break;
-    case 'shop':
-      app.innerHTML = renderShopPage();
-      loadProducts();
-      break;
-    case 'product':
-      app.innerHTML = renderProductPage(data);
-      break;
-    case 'cart':
-      app.innerHTML = renderCartPage();
-      break;
+    case 'home': app.innerHTML = renderHomePage(); break;
+    case 'shop': app.innerHTML = renderShopPage(); loadProducts(); break;
+    case 'product': app.innerHTML = renderProductPage(data); break;
+    case 'cart': app.innerHTML = renderCartPage(); break;
     case 'checkout':
-      if (!state.user) {
-        showToast('يجب تسجيل الدخول أولاً', 'error');
-        navigate('auth');
-        return;
-      }
-      app.innerHTML = renderCheckoutPage();
-      break;
-    case 'auth':
-      app.innerHTML = renderAuthPage();
-      break;
+      if (!state.user) { showToast('يجب تسجيل الدخول أولاً', 'error'); navigate('auth'); return; }
+      app.innerHTML = renderCheckoutPage(); break;
+    case 'auth': app.innerHTML = renderAuthPage(); break;
     case 'profile':
-      if (!state.user) {
-        navigate('auth');
-        return;
-      }
-      app.innerHTML = renderProfilePage();
-      break;
+      if (!state.user) { navigate('auth'); return; }
+      app.innerHTML = renderProfilePage(); break;
     case 'orders':
-      if (!state.user) {
-        navigate('auth');
-        return;
-      }
-      app.innerHTML = renderOrdersPage();
-      loadMyOrders();
-      break;
-    case 'contact':
-      app.innerHTML = renderContactPage();
-      break;
-    default:
-      app.innerHTML = renderHomePage();
+      if (!state.user) { navigate('auth'); return; }
+      app.innerHTML = renderOrdersPage(); loadMyOrders(); break;
+    case 'contact': app.innerHTML = renderContactPage(); break;
+    default: app.innerHTML = renderHomePage();
   }
 }
 
-// ============ PAGE RENDERERS ============
 function renderHomePage() {
   return `
     <section class="hero">
@@ -794,33 +812,21 @@ function renderHomePage() {
         <button class="btn" onclick="navigate('shop')">تسوقي الآن</button>
       </div>
     </section>
-
     <section class="section">
       <div class="container">
-        <div class="section-title">
-          <h2>التصنيفات</h2>
-          <p>تسوقي حسب الفئة</p>
-        </div>
+        <div class="section-title"><h2>التصنيفات</h2><p>تسوقي حسب الفئة</p></div>
         <div class="categories-grid" id="categoriesGrid"></div>
       </div>
     </section>
-
     <section class="section" style="background: var(--white);">
       <div class="container">
-        <div class="section-title">
-          <h2>المنتجات المميزة</h2>
-          <p>اختياراتنا المفضلة لكِ</p>
-        </div>
+        <div class="section-title"><h2>المنتجات المميزة</h2><p>اختياراتنا المفضلة لكِ</p></div>
         <div class="products-grid" id="featuredProducts"></div>
       </div>
     </section>
-
     <section class="section">
       <div class="container">
-        <div class="section-title">
-          <h2>الأكثر مبيعاً</h2>
-          <p>المنتجات التي يحبها عملاؤنا</p>
-        </div>
+        <div class="section-title"><h2>الأكثر مبيعاً</h2><p>المنتجات التي يحبها عملاؤنا</p></div>
         <div class="products-grid" id="bestsellerProducts"></div>
       </div>
     </section>
@@ -831,23 +837,13 @@ function renderShopPage() {
   return `
     <section class="section">
       <div class="container">
-        <div class="section-title">
-          <h2>المتجر</h2>
-          <p>جميع منتجاتنا</p>
-        </div>
-        
-        <div style="display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; justify-content: center;">
-          <input type="text" id="searchInput" placeholder="ابحثي عن منتج..." 
-                 style="padding: 12px 20px; border: 1px solid var(--gray-light); border-radius: 4px; width: 300px; font-family: 'Cairo';"
-                 oninput="handleSearch(this.value)">
-          
-          <select id="categoryFilter" onchange="handleCategoryFilter(this.value)"
-                  style="padding: 12px 20px; border: 1px solid var(--gray-light); border-radius: 4px; font-family: 'Cairo';">
+        <div class="section-title"><h2>المتجر</h2><p>جميع منتجاتنا</p></div>
+        <div class="filter-bar">
+          <input type="text" id="searchInput" placeholder="ابحثي عن منتج..." style="padding: 12px 20px; border: 1px solid var(--gray-light); border-radius: 4px; font-family: 'Cairo';" oninput="handleSearch(this.value)">
+          <select id="categoryFilter" onchange="handleCategoryFilter(this.value)" style="padding: 12px 20px; border: 1px solid var(--gray-light); border-radius: 4px; font-family: 'Cairo';">
             <option value="">كل التصنيفات</option>
           </select>
-          
-          <select id="sortFilter" onchange="handleSort(this.value)"
-                  style="padding: 12px 20px; border: 1px solid var(--gray-light); border-radius: 4px; font-family: 'Cairo';">
+          <select id="sortFilter" onchange="handleSort(this.value)" style="padding: 12px 20px; border: 1px solid var(--gray-light); border-radius: 4px; font-family: 'Cairo';">
             <option value="">الترتيب الافتراضي</option>
             <option value="price-low">السعر: من الأقل للأعلى</option>
             <option value="price-high">السعر: من الأعلى للأقل</option>
@@ -855,7 +851,6 @@ function renderShopPage() {
             <option value="popular">الأكثر مبيعاً</option>
           </select>
         </div>
-        
         <div class="products-grid" id="shopProducts"></div>
       </div>
     </section>
@@ -864,76 +859,30 @@ function renderShopPage() {
 
 function renderProductPage(product) {
   if (!product) return '<div class="container section"><h2>المنتج غير موجود</h2></div>';
-  
   const discount = product.oldPrice > 0 ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
-  
   return `
     <section class="section">
       <div class="container">
-        <button class="btn btn-outline" onclick="navigate('shop')" style="margin-bottom: 30px;">
-          <i class="fas fa-arrow-right"></i> العودة للمتجر
-        </button>
-        
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px;">
-          <div>
-            <img src="${product.images[0]}" alt="${product.name}" 
-                 style="width: 100%; border-radius: 12px; box-shadow: var(--shadow);">
-          </div>
-          
+        <button class="btn btn-outline" onclick="navigate('shop')" style="margin-bottom: 30px;"><i class="fas fa-arrow-right"></i> العودة للمتجر</button>
+        <div class="product-detail-grid">
+          <div><img src="${product.images[0]}" alt="${product.name}" style="width: 100%; border-radius: 12px; box-shadow: var(--shadow);"></div>
           <div>
             ${product.badge ? `<span class="product-badge ${product.badge}">${getBadgeText(product.badge)}</span>` : ''}
             <h1 style="font-family: 'Playfair Display'; font-size: 36px; margin: 20px 0;">${product.name}</h1>
-            
-            <div class="product-rating">
-              ${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5 - Math.floor(product.rating))}
-              <span style="color: var(--gray); margin-right: 10px;">(${product.reviews} تقييم)</span>
-            </div>
-            
+            <div class="product-rating">${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5 - Math.floor(product.rating))}<span style="color: var(--gray); margin-right: 10px;">(${product.reviews} تقييم)</span></div>
             <div class="product-price" style="margin: 20px 0;">
               <span class="price-current">${product.price} ج.م</span>
-              ${product.oldPrice > 0 ? `
-                <span class="price-old">${product.oldPrice} ج.م</span>
-                <span style="background: var(--error); color: white; padding: 4px 12px; border-radius: 20px; font-size: 14px;">-${discount}%</span>
-              ` : ''}
+              ${product.oldPrice > 0 ? `<span class="price-old">${product.oldPrice} ج.م</span><span style="background: var(--error); color: white; padding: 4px 12px; border-radius: 20px; font-size: 14px;">-${discount}%</span>` : ''}
             </div>
-            
             <p style="color: var(--gray); margin-bottom: 30px; line-height: 1.8;">${product.description}</p>
-            
-            ${product.colors.length > 0 ? `
-              <div style="margin-bottom: 20px;">
-                <h4 style="margin-bottom: 10px;">الألوان:</h4>
-                <div style="display: flex; gap: 10px;">
-                  ${product.colors.map(c => `
-                    <div style="width: 30px; height: 30px; border-radius: 50%; background: ${c.hex}; border: 2px solid var(--gray-light); cursor: pointer;"></div>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-            
-            ${product.sizes.length > 0 ? `
-              <div style="margin-bottom: 30px;">
-                <h4 style="margin-bottom: 10px;">الأحجام:</h4>
-                <div style="display: flex; gap: 10px;">
-                  ${product.sizes.map(s => `
-                    <button style="padding: 8px 16px; border: 1px solid var(--gray-light); background: white; border-radius: 4px; cursor: pointer;">${s}</button>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-            
-            <div style="display: flex; gap: 15px; margin-bottom: 30px;">
+            <div style="display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap;">
               <div style="display: flex; align-items: center; border: 1px solid var(--gray-light); border-radius: 4px;">
-                <button onclick="changeQty(-1)" style="padding: 10px 15px; border: none; background: none; cursor: pointer; font-size: 18px;">-</button>
+                <button onclick="changeQty(-1)" style="padding: 10px 15px; border: none; background: none; cursor: pointer; font-size: 18px; min-width: 44px; min-height: 44px;">-</button>
                 <span id="productQty" style="padding: 0 15px; font-weight: 600;">1</span>
-                <button onclick="changeQty(1)" style="padding: 10px 15px; border: none; background: none; cursor: pointer; font-size: 18px;">+</button>
+                <button onclick="changeQty(1)" style="padding: 10px 15px; border: none; background: none; cursor: pointer; font-size: 18px; min-width: 44px; min-height: 44px;">+</button>
               </div>
-              
-              <button class="btn" onclick="addToCartFromProduct(${JSON.stringify(product).replace(/"/g, '&quot;')})" 
-                      style="flex: 1;">
-                <i class="fas fa-shopping-bag"></i> أضيفي للسلة
-              </button>
+              <button class="btn" onclick='addToCartFromProduct(${JSON.stringify(product)})' style="flex: 1; min-width: 200px;"><i class="fas fa-shopping-bag"></i> أضيفي للسلة</button>
             </div>
-            
             <div style="background: var(--cream); padding: 20px; border-radius: 8px;">
               <p><i class="fas fa-truck" style="color: var(--gold);"></i> شحن مجاني للطلبات أكثر من 500 ج.م</p>
               <p style="margin-top: 10px;"><i class="fas fa-undo" style="color: var(--gold);"></i> إرجاع مجاني خلال 14 يوم</p>
@@ -948,62 +897,36 @@ function renderProductPage(product) {
 
 function renderCartPage() {
   if (state.cart.length === 0) {
-    return `
-      <section class="section">
-        <div class="container" style="text-align: center; padding: 60px 20px;">
-          <i class="fas fa-shopping-bag" style="font-size: 80px; color: var(--gray-light); margin-bottom: 20px;"></i>
-          <h2 style="margin-bottom: 20px;">السلة فارغة</h2>
-          <p style="color: var(--gray); margin-bottom: 30px;">ابدئي التسوق وأضيفي منتجات للسلة</p>
-          <button class="btn" onclick="navigate('shop')">تسوقي الآن</button>
-        </div>
-      </section>
-    `;
+    return `<section class="section"><div class="container" style="text-align: center; padding: 60px 20px;"><i class="fas fa-shopping-bag" style="font-size: 80px; color: var(--gray-light); margin-bottom: 20px;"></i><h2 style="margin-bottom: 20px;">السلة فارغة</h2><p style="color: var(--gray); margin-bottom: 30px;">ابدئي التسوق وأضيفي منتجات للسلة</p><button class="btn" onclick="navigate('shop')">تسوقي الآن</button></div></section>`;
   }
-  
   const total = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const shipping = total > 500 ? 0 : 50;
-  
   return `
     <section class="section">
       <div class="container">
         <h2 style="font-family: 'Playfair Display'; margin-bottom: 30px;">سلة المشتريات</h2>
-        
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
-          <div>
-            ${state.cart.map(item => `
-              <div style="display: flex; gap: 20px; padding: 20px; background: white; border-radius: 8px; margin-bottom: 15px; box-shadow: var(--shadow);">
-                <img src="${item.images[0]}" alt="${item.name}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px;">
-                <div style="flex: 1;">
-                  <h3 style="margin-bottom: 10px;">${item.name}</h3>
-                  <p style="color: var(--gold); font-weight: 600; margin-bottom: 10px;">${item.price} ج.م</p>
-                  <div style="display: flex; align-items: center; gap: 10px;">
-                    <button onclick="updateCartQty('${item._id}', -1)" class="qty-btn">-</button>
-                    <span>${item.quantity}</span>
-                    <button onclick="updateCartQty('${item._id}', 1)" class="qty-btn">+</button>
-                    <button onclick="removeFromCart('${item._id}')" style="background: none; border: none; color: var(--error); cursor: pointer; margin-right: auto;">
-                      <i class="fas fa-trash"></i>
-                    </button>
-                  </div>
+        <div class="cart-checkout-grid">
+          <div>${state.cart.map(item => `
+            <div style="display: flex; gap: 20px; padding: 20px; background: white; border-radius: 8px; margin-bottom: 15px; box-shadow: var(--shadow);">
+              <img src="${item.images[0]}" alt="${item.name}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; flex-shrink: 0;">
+              <div style="flex: 1; min-width: 0;">
+                <h3 style="margin-bottom: 10px; word-break: break-word;">${item.name}</h3>
+                <p style="color: var(--gold); font-weight: 600; margin-bottom: 10px;">${item.price} ج.م</p>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <button onclick="updateCartQty('${item._id}', -1)" class="qty-btn">-</button>
+                  <span>${item.quantity}</span>
+                  <button onclick="updateCartQty('${item._id}', 1)" class="qty-btn">+</button>
+                  <button onclick="removeFromCart('${item._id}')" style="background: none; border: none; color: var(--error); cursor: pointer; margin-right: auto; min-width: 32px; min-height: 32px;"><i class="fas fa-trash"></i></button>
                 </div>
               </div>
-            `).join('')}
-          </div>
-          
+            </div>
+          `).join('')}</div>
           <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: var(--shadow); height: fit-content;">
             <h3 style="margin-bottom: 20px;">ملخص الطلب</h3>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
-              <span>المجموع الفرعي:</span>
-              <span>${total} ج.م</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
-              <span>الشحن:</span>
-              <span>${shipping === 0 ? 'مجاني' : shipping + ' ج.م'}</span>
-            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;"><span>المجموع الفرعي:</span><span>${total} ج.م</span></div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;"><span>الشحن:</span><span>${shipping === 0 ? 'مجاني' : shipping + ' ج.م'}</span></div>
             <hr style="margin: 20px 0;">
-            <div style="display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; margin-bottom: 20px;">
-              <span>الإجمالي:</span>
-              <span>${total + shipping} ج.م</span>
-            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; margin-bottom: 20px;"><span>الإجمالي:</span><span>${total + shipping} ج.م</span></div>
             <button class="btn" onclick="navigate('checkout')" style="width: 100%;">إتمام الطلب</button>
           </div>
         </div>
@@ -1015,96 +938,55 @@ function renderCartPage() {
 function renderCheckoutPage() {
   const total = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const shipping = total > 500 ? 0 : 50;
-  
   return `
     <section class="section">
       <div class="container">
         <h2 style="font-family: 'Playfair Display'; margin-bottom: 30px;">إتمام الطلب</h2>
-        
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+        <div class="cart-checkout-grid">
           <form id="checkoutForm" onsubmit="submitOrder(event)" style="background: white; padding: 30px; border-radius: 8px; box-shadow: var(--shadow);">
             <h3 style="margin-bottom: 20px;">بيانات الشحن</h3>
-            
-            <div class="form-group">
-              <label>الاسم الكامل *</label>
-              <input type="text" name="name" value="${state.user.name}" required>
-            </div>
-            
-            <div class="form-group">
-              <label>البريد الإلكتروني *</label>
-              <input type="email" name="email" value="${state.user.email}" required>
-            </div>
-            
-            <div class="form-group">
-              <label>رقم الهاتف *</label>
-              <input type="tel" name="phone" value="${state.user.phone}" required>
-            </div>
-            
-            <div class="form-group">
-              <label>المدينة *</label>
-              <input type="text" name="city" value="${state.user.city}" required>
-            </div>
-            
-            <div class="form-group">
-              <label>المنطقة / الحي *</label>
-              <input type="text" name="district" required>
-            </div>
-            
-            <div class="form-group">
-              <label>العنوان بالتفصيل *</label>
-              <textarea name="address" rows="3" required></textarea>
-            </div>
-            
-            <div class="form-group">
-              <label>ملاحظات (اختياري)</label>
-              <textarea name="notes" rows="2"></textarea>
-            </div>
-            
+            <div class="form-group"><label>الاسم الكامل *</label><input type="text" name="name" value="${state.user.name}" required></div>
+            <div class="form-group"><label>البريد الإلكتروني *</label><input type="email" name="email" value="${state.user.email}" required></div>
+            <div class="form-group"><label>رقم الهاتف *</label><input type="tel" name="phone" value="${state.user.phone}" required></div>
+            <div class="form-group"><label>المدينة *</label><input type="text" name="city" value="${state.user.city}" required></div>
+            <div class="form-group"><label>المنطقة / الحي *</label><input type="text" name="district" required></div>
+            <div class="form-group"><label>العنوان بالتفصيل *</label><textarea name="address" rows="3" required></textarea></div>
+            <div class="form-group"><label>ملاحظات (اختياري)</label><textarea name="notes" rows="2"></textarea></div>
             <h3 style="margin: 30px 0 20px;">طريقة الدفع</h3>
-            
             <div style="display: flex; flex-direction: column; gap: 15px;">
               <label style="display: flex; align-items: center; gap: 10px; padding: 15px; border: 2px solid var(--gray-light); border-radius: 8px; cursor: pointer;">
-                <input type="radio" name="paymentMethod" value="cod" checked>
-                <i class="fas fa-money-bill-wave" style="color: var(--gold);"></i>
-                <span>الدفع عند الاستلام</span>
+                <input type="radio" name="paymentMethod" value="cod" checked><i class="fas fa-money-bill-wave" style="color: var(--gold);"></i><span>الدفع عند الاستلام</span>
               </label>
-              
               <label style="display: flex; align-items: center; gap: 10px; padding: 15px; border: 2px solid var(--gray-light); border-radius: 8px; cursor: pointer;">
-                <input type="radio" name="paymentMethod" value="card">
-                <i class="fas fa-credit-card" style="color: var(--gold);"></i>
-                <span>بطاقة ائتمان (قريباً)</span>
+                <input type="radio" name="paymentMethod" value="card"><i class="fas fa-credit-card" style="color: var(--gold);"></i><span>بطاقة ائتمان (قريباً)</span>
               </label>
             </div>
-            
+            <div class="form-group" style="margin-top: 20px;">
+              <label>كود الخصم (اختياري)</label>
+              <div style="display: flex; gap: 10px;">
+                <input type="text" id="couponCode" placeholder="أدخل كود الخصم" style="flex: 1; text-transform: uppercase;">
+                <button type="button" class="btn" onclick="applyCoupon()" style="min-width: 120px;">تطبيق</button>
+              </div>
+              <div id="couponMessage" style="margin-top: 10px; font-size: 14px;"></div>
+            </div>
             <button type="submit" class="btn" style="width: 100%; margin-top: 30px;">تأكيد الطلب</button>
           </form>
-          
           <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: var(--shadow); height: fit-content;">
             <h3 style="margin-bottom: 20px;">ملخص الطلب</h3>
-            
             ${state.cart.map(item => `
               <div style="display: flex; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--gray-light);">
-                <img src="${item.images[0]}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">
-                <div style="flex: 1;">
-                  <h4 style="font-size: 14px; margin-bottom: 5px;">${item.name}</h4>
+                <img src="${item.images[0]}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; flex-shrink: 0;">
+                <div style="flex: 1; min-width: 0;">
+                  <h4 style="font-size: 14px; margin-bottom: 5px; word-break: break-word;">${item.name}</h4>
                   <p style="color: var(--gray); font-size: 12px;">${item.quantity} × ${item.price} ج.م</p>
                 </div>
               </div>
             `).join('')}
-            
-            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-              <span>المجموع الفرعي:</span>
-              <span>${total} ج.م</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-              <span>الشحن:</span>
-              <span>${shipping === 0 ? 'مجاني' : shipping + ' ج.م'}</span>
-            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><span>المجموع الفرعي:</span><span>${total} ج.م</span></div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><span>الشحن:</span><span>${shipping === 0 ? 'مجاني' : shipping + ' ج.م'}</span></div>
+            <div id="discountRow" style="display: none; justify-content: space-between; margin-bottom: 10px; color: var(--success);"><span>الخصم:</span><span id="discountValue">0 ج.م</span></div>
             <hr style="margin: 15px 0;">
-            <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700;">
-              <span>الإجمالي:</span>
-              <span>${total + shipping} ج.م</span>
-            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700;"><span>الإجمالي:</span><span id="finalTotal">${total + shipping} ج.م</span></div>
           </div>
         </div>
       </div>
@@ -1121,41 +1003,24 @@ function renderAuthPage() {
             <button class="btn" id="loginTab" onclick="switchAuthTab('login')" style="flex: 1; border-radius: 0;">تسجيل الدخول</button>
             <button class="btn btn-outline" id="registerTab" onclick="switchAuthTab('register')" style="flex: 1; border-radius: 0;">حساب جديد</button>
           </div>
-          
           <div id="loginForm">
             <h2 style="font-family: 'Playfair Display'; margin-bottom: 30px; text-align: center;">تسجيل الدخول</h2>
             <form onsubmit="handleLogin(event)">
-              <div class="form-group">
-                <label>البريد الإلكتروني</label>
-                <input type="email" name="email" required>
-              </div>
-              <div class="form-group">
-                <label>كلمة المرور</label>
-                <input type="password" name="password" required>
-              </div>
+              <div class="form-group"><label>البريد الإلكتروني</label><input type="email" name="email" required></div>
+              <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" required></div>
               <button type="submit" class="btn" style="width: 100%;">دخول</button>
+              <div style="text-align: center; margin-top: 15px;">
+                <a onclick="showForgotPassword()" style="color: var(--gold); cursor: pointer; text-decoration: underline;">نسيت كلمة المرور؟</a>
+              </div>
             </form>
           </div>
-          
           <div id="registerForm" style="display: none;">
             <h2 style="font-family: 'Playfair Display'; margin-bottom: 30px; text-align: center;">إنشاء حساب جديد</h2>
             <form onsubmit="handleRegister(event)">
-              <div class="form-group">
-                <label>الاسم الكامل</label>
-                <input type="text" name="name" required>
-              </div>
-              <div class="form-group">
-                <label>البريد الإلكتروني</label>
-                <input type="email" name="email" required>
-              </div>
-              <div class="form-group">
-                <label>رقم الهاتف</label>
-                <input type="tel" name="phone" required>
-              </div>
-              <div class="form-group">
-                <label>كلمة المرور</label>
-                <input type="password" name="password" required minlength="6">
-              </div>
+              <div class="form-group"><label>الاسم الكامل</label><input type="text" name="name" required></div>
+              <div class="form-group"><label>البريد الإلكتروني</label><input type="email" name="email" required></div>
+              <div class="form-group"><label>رقم الهاتف</label><input type="tel" name="phone" required></div>
+              <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" required minlength="6"></div>
               <button type="submit" class="btn" style="width: 100%;">إنشاء الحساب</button>
             </form>
           </div>
@@ -1165,48 +1030,102 @@ function renderAuthPage() {
   `;
 }
 
+function showForgotPassword() {
+  const modal = document.getElementById('modal');
+  const modalContent = document.getElementById('modalContent');
+  
+  modalContent.innerHTML = `
+    <div class="modal-header">
+      <h2>إعادة تعيين كلمة المرور</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="forgotStep1">
+      <form onsubmit="handleForgotPassword(event)">
+        <div class="form-group"><label>البريد الإلكتروني</label><input type="email" name="email" required></div>
+        <button type="submit" class="btn btn-block">إرسال رابط إعادة التعيين</button>
+      </form>
+    </div>
+    <div id="forgotStep2" style="display: none;">
+      <form onsubmit="handleResetPassword(event)">
+        <input type="hidden" name="token" id="resetToken">
+        <div class="form-group"><label>كلمة المرور الجديدة</label><input type="password" name="newPassword" required minlength="6"></div>
+        <div class="form-group"><label>تأكيد كلمة المرور</label><input type="password" name="confirmPassword" required minlength="6"></div>
+        <button type="submit" class="btn btn-block">تغيير كلمة المرور</button>
+      </form>
+    </div>
+  `;
+  
+  modal.classList.add('active');
+}
+
+async function handleForgotPassword(event) {
+  event.preventDefault();
+  const formData = new FormData(event.target);
+  
+  try {
+    const data = await apiRequest('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email: formData.get('email') })
+    });
+    
+    showToast(data.message);
+    document.getElementById('forgotStep1').style.display = 'none';
+    document.getElementById('forgotStep2').style.display = 'block';
+    document.getElementById('resetToken').value = data.resetToken;
+  } catch (error) {
+    console.error('Forgot password error:', error);
+  }
+}
+
+async function handleResetPassword(event) {
+  event.preventDefault();
+  const formData = new FormData(event.target);
+  
+  if (formData.get('newPassword') !== formData.get('confirmPassword')) {
+    showToast('كلمتا المرور غير متطابقتين', 'error');
+    return;
+  }
+  
+  try {
+    const data = await apiRequest('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({
+        token: formData.get('token'),
+        newPassword: formData.get('newPassword')
+      })
+    });
+    
+    showToast(data.message);
+    closeModal();
+    navigate('auth');
+  } catch (error) {
+    console.error('Reset password error:', error);
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+
 function renderProfilePage() {
   return `
     <section class="section">
       <div class="container" style="max-width: 600px;">
         <h2 style="font-family: 'Playfair Display'; margin-bottom: 30px;">الملف الشخصي</h2>
-        
         <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 20px;">
           <h3 style="margin-bottom: 20px;">البيانات الشخصية</h3>
           <form onsubmit="updateProfile(event)">
-            <div class="form-group">
-              <label>الاسم</label>
-              <input type="text" name="name" value="${state.user.name}" required>
-            </div>
-            <div class="form-group">
-              <label>البريد الإلكتروني</label>
-              <input type="email" name="email" value="${state.user.email}" required>
-            </div>
-            <div class="form-group">
-              <label>رقم الهاتف</label>
-              <input type="tel" name="phone" value="${state.user.phone}" required>
-            </div>
-            <div class="form-group">
-              <label>العنوان</label>
-              <input type="text" name="address" value="${state.user.address || ''}">
-            </div>
-            <div class="form-group">
-              <label>المدينة</label>
-              <input type="text" name="city" value="${state.user.city || ''}">
-            </div>
+            <div class="form-group"><label>الاسم</label><input type="text" name="name" value="${state.user.name}" required></div>
+            <div class="form-group"><label>البريد الإلكتروني</label><input type="email" name="email" value="${state.user.email}" required></div>
+            <div class="form-group"><label>رقم الهاتف</label><input type="tel" name="phone" value="${state.user.phone}" required></div>
+            <div class="form-group"><label>العنوان</label><input type="text" name="address" value="${state.user.address || ''}"></div>
+            <div class="form-group"><label>المدينة</label><input type="text" name="city" value="${state.user.city || ''}"></div>
             <button type="submit" class="btn" style="width: 100%;">حفظ التغييرات</button>
           </form>
         </div>
-        
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-          <button class="btn" onclick="navigate('orders')" style="padding: 30px;">
-            <i class="fas fa-box" style="font-size: 24px; display: block; margin-bottom: 10px;"></i>
-            طلباتي
-          </button>
-          <button class="btn btn-outline" onclick="handleLogout()" style="padding: 30px;">
-            <i class="fas fa-sign-out-alt" style="font-size: 24px; display: block; margin-bottom: 10px;"></i>
-            تسجيل الخروج
-          </button>
+        <div class="profile-actions-grid">
+          <button class="btn" onclick="navigate('orders')" style="padding: 30px;"><i class="fas fa-box" style="font-size: 24px; display: block; margin-bottom: 10px;"></i>طلباتي</button>
+          <button class="btn btn-outline" onclick="handleLogout()" style="padding: 30px;"><i class="fas fa-sign-out-alt" style="font-size: 24px; display: block; margin-bottom: 10px;"></i>تسجيل الخروج</button>
         </div>
       </div>
     </section>
@@ -1214,14 +1133,7 @@ function renderProfilePage() {
 }
 
 function renderOrdersPage() {
-  return `
-    <section class="section">
-      <div class="container">
-        <h2 style="font-family: 'Playfair Display'; margin-bottom: 30px;">طلباتي</h2>
-        <div id="ordersList"></div>
-      </div>
-    </section>
-  `;
+  return `<section class="section"><div class="container"><h2 style="font-family: 'Playfair Display'; margin-bottom: 30px;">طلباتي</h2><div id="ordersList"></div></div></section>`;
 }
 
 function renderContactPage() {
@@ -1229,38 +1141,22 @@ function renderContactPage() {
     <section class="section">
       <div class="container" style="max-width: 600px;">
         <h2 style="font-family: 'Playfair Display'; margin-bottom: 30px; text-align: center;">تواصل معنا</h2>
-        
         <div style="background: white; padding: 40px; border-radius: 12px; box-shadow: var(--shadow);">
           <form onsubmit="submitContact(event)">
-            <div class="form-group">
-              <label>الاسم</label>
-              <input type="text" name="name" required>
-            </div>
-            <div class="form-group">
-              <label>البريد الإلكتروني</label>
-              <input type="email" name="email" required>
-            </div>
-            <div class="form-group">
-              <label>الموضوع</label>
-              <input type="text" name="subject" required>
-            </div>
-            <div class="form-group">
-              <label>الرسالة</label>
-              <textarea name="message" rows="5" required></textarea>
-            </div>
+            <div class="form-group"><label>الاسم</label><input type="text" name="name" required></div>
+            <div class="form-group"><label>البريد الإلكتروني</label><input type="email" name="email" required></div>
+            <div class="form-group"><label>الموضوع</label><input type="text" name="subject" required></div>
+            <div class="form-group"><label>الرسالة</label><textarea name="message" rows="5" required></textarea></div>
             <button type="submit" class="btn" style="width: 100%;">إرسال</button>
           </form>
         </div>
       </div>
     </section>
   `;
-}// ============ UTILITY FUNCTIONS ============
+}
+
 function getBadgeText(badge) {
-  const badges = {
-    'new': 'جديد',
-    'sale': 'خصم',
-    'best': 'الأكثر مبيعاً'
-  };
+  const badges = { 'new': 'جديد', 'sale': 'خصم', 'best': 'الأكثر مبيعاً' };
   return badges[badge] || badge;
 }
 
@@ -1268,31 +1164,22 @@ function showToast(message, type = 'success') {
   const container = document.getElementById('toastContainer');
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
-  toast.innerHTML = `
-    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
-    <span>${message}</span>
-  `;
+  toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i><span>${message}</span>`;
   container.appendChild(toast);
-  
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    setTimeout(() => toast.remove(), 300);
-  }, 3000);
+  setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
 }
 
-function toggleCart() {
-  document.getElementById('cartSidebar').classList.toggle('active');
-}
+function toggleCart() { document.getElementById('cartSidebar').classList.toggle('active'); }
 
 function changeQty(delta) {
   const qtyEl = document.getElementById('productQty');
+  if (!qtyEl) return;
   let qty = parseInt(qtyEl.textContent) + delta;
   if (qty < 1) qty = 1;
   if (qty > 10) qty = 10;
   qtyEl.textContent = qty;
 }
 
-// ============ API FUNCTIONS ============
 async function apiRequest(endpoint, options = {}) {
   try {
     const response = await fetch(`${API_URL}${endpoint}`, {
@@ -1302,13 +1189,8 @@ async function apiRequest(endpoint, options = {}) {
         ...(state.user?.token ? { 'Authorization': `Bearer ${state.user.token}` } : {})
       }
     });
-    
     const data = await response.json();
-    
-    if (!response.ok) {
-      throw new Error(data.message || 'حدث خطأ');
-    }
-    
+    if (!response.ok) throw new Error(data.message || 'حدث خطأ');
     return data;
   } catch (error) {
     showToast(error.message, 'error');
@@ -1316,77 +1198,48 @@ async function apiRequest(endpoint, options = {}) {
   }
 }
 
-// ============ DATA LOADING ============
 async function loadCategories() {
   try {
     const data = await apiRequest('/categories');
     state.categories = data.categories;
     renderCategories();
-  } catch (error) {
-    console.error('Error loading categories:', error);
-  }
+  } catch (error) { console.error('Error loading categories:', error); }
 }
 
 async function loadProducts() {
   try {
     const { category, search, sort } = state.filters;
     let url = '/products?';
-    
     if (category) url += `category=${category}&`;
     if (search) url += `search=${encodeURIComponent(search)}&`;
     if (sort) url += `sort=${sort}&`;
-    
     const data = await apiRequest(url);
     state.products = data.products;
-    
-    if (state.currentPage === 'home') {
-      renderFeaturedProducts();
-      renderBestsellerProducts();
-    } else if (state.currentPage === 'shop') {
-      renderShopProducts();
-    }
-  } catch (error) {
-    console.error('Error loading products:', error);
-  }
+    if (state.currentPage === 'home') { renderFeaturedProducts(); renderBestsellerProducts(); }
+    else if (state.currentPage === 'shop') renderShopProducts();
+  } catch (error) { console.error('Error loading products:', error); }
 }
 
 async function loadMyOrders() {
   try {
     const data = await apiRequest('/orders/my');
     renderOrders(data.orders);
-  } catch (error) {
-    console.error('Error loading orders:', error);
-  }
+  } catch (error) { console.error('Error loading orders:', error); }
 }
 
-// ============ RENDER FUNCTIONS ============
 function renderCategories() {
   const grid = document.getElementById('categoriesGrid');
   if (!grid) return;
-  
-  grid.innerHTML = state.categories.map(cat => `
-    <div class="category-card" onclick="filterByCategory('${cat._id}')">
-      <img src="${cat.image}" alt="${cat.name}">
-      <h3>${cat.name}</h3>
-    </div>
-  `).join('');
-  
-  // Update category filter in shop page
+  grid.innerHTML = state.categories.map(cat => `<div class="category-card" onclick="filterByCategory('${cat._id}')"><img src="${cat.image}" alt="${cat.name}"><h3>${cat.name}</h3></div>`).join('');
   const categoryFilter = document.getElementById('categoryFilter');
   if (categoryFilter) {
-    categoryFilter.innerHTML = `
-      <option value="">كل التصنيفات</option>
-      ${state.categories.map(cat => `
-        <option value="${cat._id}">${cat.name}</option>
-      `).join('')}
-    `;
+    categoryFilter.innerHTML = `<option value="">كل التصنيفات</option>${state.categories.map(cat => `<option value="${cat._id}">${cat.name}</option>`).join('')}`;
   }
 }
 
 function renderFeaturedProducts() {
   const grid = document.getElementById('featuredProducts');
   if (!grid) return;
-  
   const featured = state.products.filter(p => p.featured).slice(0, 8);
   grid.innerHTML = featured.map(product => renderProductCard(product)).join('');
 }
@@ -1394,7 +1247,6 @@ function renderFeaturedProducts() {
 function renderBestsellerProducts() {
   const grid = document.getElementById('bestsellerProducts');
   if (!grid) return;
-  
   const bestsellers = state.products.filter(p => p.bestseller).slice(0, 8);
   grid.innerHTML = bestsellers.map(product => renderProductCard(product)).join('');
 }
@@ -1402,35 +1254,25 @@ function renderBestsellerProducts() {
 function renderShopProducts() {
   const grid = document.getElementById('shopProducts');
   if (!grid) return;
-  
   grid.innerHTML = state.products.map(product => renderProductCard(product)).join('');
 }
 
 function renderProductCard(product) {
-  const discount = product.oldPrice > 0 ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
-  
   return `
     <div class="product-card">
-      <div class="product-image" onclick="viewProduct(${JSON.stringify(product).replace(/"/g, '&quot;')})">
+      <div class="product-image" onclick='viewProduct(${JSON.stringify(product)})'>
         <img src="${product.images[0]}" alt="${product.name}">
         ${product.badge ? `<span class="product-badge ${product.badge}">${getBadgeText(product.badge)}</span>` : ''}
-        <button class="wishlist-btn" onclick="event.stopPropagation(); toggleWishlist('${product._id}')">
-          <i class="far fa-heart"></i>
-        </button>
+        <button class="wishlist-btn" onclick="event.stopPropagation(); toggleWishlist('${product._id}')"><i class="far fa-heart"></i></button>
       </div>
       <div class="product-info">
-        <h3 onclick="viewProduct(${JSON.stringify(product).replace(/"/g, '&quot;')})">${product.name}</h3>
-        <div class="product-rating">
-          ${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5 - Math.floor(product.rating))}
-          <span style="color: var(--gray); font-size: 12px;">(${product.reviews})</span>
-        </div>
+        <h3 onclick='viewProduct(${JSON.stringify(product)})'>${product.name}</h3>
+        <div class="product-rating">${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5 - Math.floor(product.rating))}<span style="color: var(--gray); font-size: 12px;">(${product.reviews})</span></div>
         <div class="product-price">
           <span class="price-current">${product.price} ج.م</span>
           ${product.oldPrice > 0 ? `<span class="price-old">${product.oldPrice} ج.م</span>` : ''}
         </div>
-        <button class="add-to-cart-btn" onclick="addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})">
-          أضيفي للسلة
-        </button>
+        <button class="add-to-cart-btn" onclick='addToCart(${JSON.stringify(product)})'>أضيفي للسلة</button>
       </div>
     </div>
   `;
@@ -1439,186 +1281,78 @@ function renderProductCard(product) {
 function renderOrders(orders) {
   const list = document.getElementById('ordersList');
   if (!list) return;
-  
   if (orders.length === 0) {
-    list.innerHTML = `
-      <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 12px;">
-        <i class="fas fa-box-open" style="font-size: 80px; color: var(--gray-light); margin-bottom: 20px;"></i>
-        <h2 style="margin-bottom: 20px;">لا توجد طلبات</h2>
-        <button class="btn" onclick="navigate('shop')">ابدئي التسوق</button>
-      </div>
-    `;
+    list.innerHTML = `<div style="text-align: center; padding: 60px 20px; background: white; border-radius: 12px;"><i class="fas fa-box-open" style="font-size: 80px; color: var(--gray-light); margin-bottom: 20px;"></i><h2 style="margin-bottom: 20px;">لا توجد طلبات</h2><button class="btn" onclick="navigate('shop')">ابدئي التسوق</button></div>`;
     return;
   }
-  
-  const statusColors = {
-    'pending': '#f39c12',
-    'processing': '#3498db',
-    'shipped': '#9b59b6',
-    'delivered': '#27ae60',
-    'cancelled': '#e74c3c'
-  };
-  
-  const statusText = {
-    'pending': 'قيد المراجعة',
-    'processing': 'قيد التجهيز',
-    'shipped': 'تم الشحن',
-    'delivered': 'تم التسليم',
-    'cancelled': 'ملغي'
-  };
-  
+  const statusColors = { 'pending': '#f39c12', 'processing': '#3498db', 'shipped': '#9b59b6', 'delivered': '#27ae60', 'cancelled': '#e74c3c' };
+  const statusText = { 'pending': 'قيد المراجعة', 'processing': 'قيد التجهيز', 'shipped': 'تم الشحن', 'delivered': 'تم التسليم', 'cancelled': 'ملغي' };
   list.innerHTML = orders.map(order => `
     <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 20px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
-        <div>
-          <h3 style="margin-bottom: 5px;">طلب #${order.orderId}</h3>
-          <p style="color: var(--gray); font-size: 14px;">${new Date(order.createdAt).toLocaleDateString('ar-EG')}</p>
-        </div>
-        <span style="background: ${statusColors[order.status]}; color: white; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;">
-          ${statusText[order.status]}
-        </span>
+        <div><h3 style="margin-bottom: 5px;">طلب #${order.orderId}</h3><p style="color: var(--gray); font-size: 14px;">${new Date(order.createdAt).toLocaleDateString('ar-EG')}</p></div>
+        <span style="background: ${statusColors[order.status]}; color: white; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;">${statusText[order.status]}</span>
       </div>
-      
       <div style="border-top: 1px solid var(--gray-light); padding-top: 20px;">
-        ${order.items.map(item => `
-          <div style="display: flex; gap: 15px; margin-bottom: 15px;">
-            <img src="${item.image}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px;">
-            <div style="flex: 1;">
-              <h4 style="font-size: 14px; margin-bottom: 5px;">${item.name}</h4>
-              <p style="color: var(--gray); font-size: 13px;">${item.quantity} × ${item.price} ج.م</p>
-            </div>
-          </div>
-        `).join('')}
+        ${order.items.map(item => `<div style="display: flex; gap: 15px; margin-bottom: 15px;"><img src="${item.image}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px; flex-shrink: 0;"><div style="flex: 1; min-width: 0;"><h4 style="font-size: 14px; margin-bottom: 5px; word-break: break-word;">${item.name}</h4><p style="color: var(--gray); font-size: 13px;">${item.quantity} × ${item.price} ج.م</p></div></div>`).join('')}
       </div>
-      
-      <div style="border-top: 1px solid var(--gray-light); padding-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+      <div style="border-top: 1px solid var(--gray-light); padding-top: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <span style="font-weight: 700; font-size: 18px;">الإجمالي: ${order.total} ج.م</span>
-        <button class="btn btn-outline" onclick="viewOrderDetails('${order._id}')" style="padding: 8px 20px; font-size: 14px;">
-          التفاصيل
-        </button>
+        <button class="btn btn-outline" onclick="viewOrderDetails('${order._id}')" style="padding: 8px 20px; font-size: 14px;">التفاصيل</button>
       </div>
     </div>
   `).join('');
 }
 
-// ============ CART FUNCTIONS ============
 function addToCart(product) {
   const existing = state.cart.find(item => item._id === product._id);
-  
-  if (existing) {
-    existing.quantity++;
-  } else {
-    state.cart.push({
-      _id: product._id,
-      name: product.name,
-      price: product.price,
-      images: product.images,
-      quantity: 1
-    });
-  }
-  
-  saveCart();
-  updateCartUI();
-  showToast('تمت إضافة المنتج للسلة');
+  if (existing) existing.quantity++;
+  else state.cart.push({ _id: product._id, name: product.name, price: product.price, images: product.images, quantity: 1 });
+  saveCart(); updateCartUI(); showToast('تمت إضافة المنتج للسلة');
 }
 
 function addToCartFromProduct(product) {
   const qty = parseInt(document.getElementById('productQty')?.textContent || 1);
   const existing = state.cart.find(item => item._id === product._id);
-  
-  if (existing) {
-    existing.quantity += qty;
-  } else {
-    state.cart.push({
-      _id: product._id,
-      name: product.name,
-      price: product.price,
-      images: product.images,
-      quantity: qty
-    });
-  }
-  
-  saveCart();
-  updateCartUI();
-  showToast(`تمت إضافة ${qty} منتج للسلة`);
-  toggleCart();
+  if (existing) existing.quantity += qty;
+  else state.cart.push({ _id: product._id, name: product.name, price: product.price, images: product.images, quantity: qty });
+  saveCart(); updateCartUI(); showToast(`تمت إضافة ${qty} منتج للسلة`); toggleCart();
 }
 
 function removeFromCart(productId) {
   state.cart = state.cart.filter(item => item._id !== productId);
-  saveCart();
-  updateCartUI();
-  showToast('تم حذف المنتج من السلة');
+  saveCart(); updateCartUI(); showToast('تم حذف المنتج من السلة');
 }
 
 function updateCartQty(productId, delta) {
   const item = state.cart.find(item => item._id === productId);
   if (item) {
     item.quantity += delta;
-    if (item.quantity < 1) {
-      removeFromCart(productId);
-      return;
-    }
-    saveCart();
-    updateCartUI();
-    if (state.currentPage === 'cart') {
-      navigate('cart');
-    }
+    if (item.quantity < 1) { removeFromCart(productId); return; }
+    saveCart(); updateCartUI();
+    if (state.currentPage === 'cart') navigate('cart');
   }
 }
 
-function saveCart() {
-  localStorage.setItem('cart', JSON.stringify(state.cart));
-}
+function saveCart() { localStorage.setItem('cart', JSON.stringify(state.cart)); }
 
 function updateCartUI() {
   const badge = document.getElementById('cartBadge');
   const cartItems = document.getElementById('cartItems');
   const cartTotal = document.getElementById('cartTotal');
-  
   const totalItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  
   if (badge) badge.textContent = totalItems;
-  
   if (cartItems) {
-    if (state.cart.length === 0) {
-      cartItems.innerHTML = `
-        <div style="text-align: center; padding: 40px 20px; color: var(--gray);">
-          <i class="fas fa-shopping-bag" style="font-size: 60px; margin-bottom: 20px; opacity: 0.3;"></i>
-          <p>السلة فارغة</p>
-        </div>
-      `;
-    } else {
-      cartItems.innerHTML = state.cart.map(item => `
-        <div class="cart-item">
-          <img src="${item.images[0]}" alt="${item.name}">
-          <div class="cart-item-info">
-            <h4>${item.name}</h4>
-            <p class="price">${item.price} ج.م</p>
-            <div class="qty-controls">
-              <button class="qty-btn" onclick="updateCartQty('${item._id}', -1)">-</button>
-              <span>${item.quantity}</span>
-              <button class="qty-btn" onclick="updateCartQty('${item._id}', 1)">+</button>
-              <button class="remove-btn" onclick="removeFromCart('${item._id}')">
-                <i class="fas fa-trash"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
+    if (state.cart.length === 0) cartItems.innerHTML = `<div style="text-align: center; padding: 40px 20px; color: var(--gray);"><i class="fas fa-shopping-bag" style="font-size: 60px; margin-bottom: 20px; opacity: 0.3;"></i><p>السلة فارغة</p></div>`;
+    else cartItems.innerHTML = state.cart.map(item => `<div class="cart-item"><img src="${item.images[0]}" alt="${item.name}"><div class="cart-item-info"><h4>${item.name}</h4><p class="price">${item.price} ج.م</p><div class="qty-controls"><button class="qty-btn" onclick="updateCartQty('${item._id}', -1)">-</button><span>${item.quantity}</span><button class="qty-btn" onclick="updateCartQty('${item._id}', 1)">+</button><button class="remove-btn" onclick="removeFromCart('${item._id}')"><i class="fas fa-trash"></i></button></div></div></div>`).join('');
   }
-  
   if (cartTotal) cartTotal.textContent = `${totalPrice} ج.م`;
 }
 
-// ============ AUTH FUNCTIONS ============
 function updateAuthUI() {
   const userBtn = document.getElementById('userBtn');
-  if (userBtn && state.user) {
-    userBtn.innerHTML = '<i class="fas fa-user-check" style="color: var(--gold);"></i>';
-  }
+  if (userBtn && state.user) userBtn.innerHTML = '<i class="fas fa-user-check" style="color: var(--gold);"></i>';
 }
 
 function switchAuthTab(tab) {
@@ -1626,109 +1360,97 @@ function switchAuthTab(tab) {
   const registerForm = document.getElementById('registerForm');
   const loginTab = document.getElementById('loginTab');
   const registerTab = document.getElementById('registerTab');
-  
   if (tab === 'login') {
-    loginForm.style.display = 'block';
-    registerForm.style.display = 'none';
-    loginTab.className = 'btn';
-    registerTab.className = 'btn btn-outline';
+    loginForm.style.display = 'block'; registerForm.style.display = 'none';
+    loginTab.className = 'btn'; registerTab.className = 'btn btn-outline';
   } else {
-    loginForm.style.display = 'none';
-    registerForm.style.display = 'block';
-    loginTab.className = 'btn btn-outline';
-    registerTab.className = 'btn';
+    loginForm.style.display = 'none'; registerForm.style.display = 'block';
+    loginTab.className = 'btn btn-outline'; registerTab.className = 'btn';
   }
 }
 
 async function handleLogin(event) {
   event.preventDefault();
   const formData = new FormData(event.target);
-  
   try {
-    const data = await apiRequest('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({
-        email: formData.get('email'),
-        password: formData.get('password')
-      })
-    });
-    
-    state.user = data.user;
-    state.user.token = data.token;
+    const data = await apiRequest('/auth/login', { method: 'POST', body: JSON.stringify({ email: formData.get('email'), password: formData.get('password') }) });
+    state.user = data.user; state.user.token = data.token;
     localStorage.setItem('user', JSON.stringify(state.user));
-    updateAuthUI();
-    showToast('تم تسجيل الدخول بنجاح');
-    navigate('profile');
-  } catch (error) {
-    console.error('Login error:', error);
-  }
+    updateAuthUI(); showToast('تم تسجيل الدخول بنجاح'); navigate('profile');
+  } catch (error) { console.error('Login error:', error); }
 }
 
 async function handleRegister(event) {
   event.preventDefault();
   const formData = new FormData(event.target);
-  
   try {
-    const data = await apiRequest('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({
-        name: formData.get('name'),
-        email: formData.get('email'),
-        phone: formData.get('phone'),
-        password: formData.get('password')
-      })
-    });
-    
-    state.user = data.user;
-    state.user.token = data.token;
+    const data = await apiRequest('/auth/register', { method: 'POST', body: JSON.stringify({ name: formData.get('name'), email: formData.get('email'), phone: formData.get('phone'), password: formData.get('password') }) });
+    state.user = data.user; state.user.token = data.token;
     localStorage.setItem('user', JSON.stringify(state.user));
-    updateAuthUI();
-    showToast('تم إنشاء الحساب بنجاح');
-    navigate('profile');
-  } catch (error) {
-    console.error('Register error:', error);
-  }
+    updateAuthUI(); showToast('تم إنشاء الحساب بنجاح'); navigate('profile');
+  } catch (error) { console.error('Register error:', error); }
 }
 
 function handleLogout() {
-  state.user = null;
-  localStorage.removeItem('user');
-  updateAuthUI();
-  showToast('تم تسجيل الخروج');
-  navigate('home');
+  state.user = null; localStorage.removeItem('user'); updateAuthUI(); showToast('تم تسجيل الخروج'); navigate('home');
 }
 
 async function updateProfile(event) {
   event.preventDefault();
   const formData = new FormData(event.target);
-  
   try {
-    const data = await apiRequest('/auth/profile', {
-      method: 'PUT',
-      body: JSON.stringify({
-        name: formData.get('name'),
-        email: formData.get('email'),
-        phone: formData.get('phone'),
-        address: formData.get('address'),
-        city: formData.get('city')
-      })
-    });
-    
+    const data = await apiRequest('/auth/profile', { method: 'PUT', body: JSON.stringify({ name: formData.get('name'), email: formData.get('email'), phone: formData.get('phone'), address: formData.get('address'), city: formData.get('city') }) });
     state.user = { ...state.user, ...data.user };
     localStorage.setItem('user', JSON.stringify(state.user));
     showToast('تم تحديث البيانات بنجاح');
+  } catch (error) { console.error('Update profile error:', error); }
+}
+
+async function applyCoupon() {
+  const code = document.getElementById('couponCode').value.trim();
+  const messageEl = document.getElementById('couponMessage');
+  const discountRow = document.getElementById('discountRow');
+  const discountValue = document.getElementById('discountValue');
+  const finalTotal = document.getElementById('finalTotal');
+  
+  if (!code) {
+    messageEl.innerHTML = '<span style="color: var(--error);">أدخل كود الخصم</span>';
+    return;
+  }
+  
+  const total = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  
+  try {
+    const data = await apiRequest('/coupons/validate', {
+      method: 'POST',
+      body: JSON.stringify({ code, orderTotal: total })
+    });
+    
+    state.appliedDiscount = data.discount;
+    state.appliedCouponCode = code;
+    
+    messageEl.innerHTML = `<span style="color: var(--success);">✓ ${data.message}</span>`;
+    discountRow.style.display = 'flex';
+    discountValue.textContent = `-${data.discount} ج.م`;
+    
+    const shipping = total > 500 ? 0 : 50;
+    const newTotal = total + shipping - data.discount;
+    finalTotal.textContent = `${newTotal} ج.م`;
+    
+    showToast(data.message);
   } catch (error) {
-    console.error('Update profile error:', error);
+    messageEl.innerHTML = `<span style="color: var(--error);">✗ ${error.message}</span>`;
   }
 }
 
-// ============ ORDER FUNCTIONS ============
 async function submitOrder(event) {
   event.preventDefault();
   const formData = new FormData(event.target);
   
   const total = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const shipping = total > 500 ? 0 : 50;
+  const discount = state.appliedDiscount || 0;
+  const finalTotal = total + shipping - discount;
   
   const orderData = {
     customer: {
@@ -1749,75 +1471,42 @@ async function submitOrder(event) {
     })),
     subtotal: total,
     shipping: shipping,
-    discount: 0,
-    total: total + shipping,
+    discount: discount,
+    couponCode: state.appliedCouponCode || null,
+    total: finalTotal,
     paymentMethod: formData.get('paymentMethod')
   };
   
   try {
-    const data = await apiRequest('/orders', {
-      method: 'POST',
-      body: JSON.stringify(orderData)
-    });
-    
+    await apiRequest('/orders', { method: 'POST', body: JSON.stringify(orderData) });
     state.cart = [];
-    saveCart();
-    updateCartUI();
+    state.appliedDiscount = 0;
+    state.appliedCouponCode = '';
+    saveCart(); updateCartUI();
     showToast('تم إنشاء الطلب بنجاح! سنتواصل معك قريباً');
     navigate('orders');
-  } catch (error) {
-    console.error('Order error:', error);
-  }
+  } catch (error) { console.error('Order error:', error); }
 }
 
 async function viewOrderDetails(orderId) {
   try {
     const data = await apiRequest(`/orders/${orderId}`);
-    // يمكن عرض التفاصيل في modal
     showToast('تفاصيل الطلب: ' + data.order.orderId);
-  } catch (error) {
-    console.error('Order details error:', error);
-  }
+  } catch (error) { console.error('Order details error:', error); }
 }
 
-// ============ CONTACT FUNCTIONS ============
 async function submitContact(event) {
   event.preventDefault();
   const formData = new FormData(event.target);
-  
   try {
-    await apiRequest('/contact', {
-      method: 'POST',
-      body: JSON.stringify({
-        name: formData.get('name'),
-        email: formData.get('email'),
-        subject: formData.get('subject'),
-        message: formData.get('message')
-      })
-    });
-    
-    showToast('تم إرسال الرسالة بنجاح');
-    event.target.reset();
-  } catch (error) {
-    console.error('Contact error:', error);
-  }
+    await apiRequest('/contact', { method: 'POST', body: JSON.stringify({ name: formData.get('name'), email: formData.get('email'), subject: formData.get('subject'), message: formData.get('message') }) });
+    showToast('تم إرسال الرسالة بنجاح'); event.target.reset();
+  } catch (error) { console.error('Contact error:', error); }
 }
 
-// ============ FILTER FUNCTIONS ============
-function handleSearch(value) {
-  state.filters.search = value;
-  loadProducts();
-}
-
-function handleCategoryFilter(value) {
-  state.filters.category = value;
-  loadProducts();
-}
-
-function handleSort(value) {
-  state.filters.sort = value;
-  loadProducts();
-}
+function handleSearch(value) { state.filters.search = value; loadProducts(); }
+function handleCategoryFilter(value) { state.filters.category = value; loadProducts(); }
+function handleSort(value) { state.filters.sort = value; loadProducts(); }
 
 function filterByCategory(categoryId) {
   state.filters.category = categoryId;
@@ -1828,24 +1517,13 @@ function filterByCategory(categoryId) {
   }, 100);
 }
 
-function viewProduct(product) {
-  navigate('product', product);
-}
+function viewProduct(product) { navigate('product', product); }
+function toggleWishlist(productId) { showToast('تمت إضافة المنتج للمفضلة'); }
 
-function toggleWishlist(productId) {
-  showToast('تمت إضافة المنتج للمفضلة');
-}
-
-// ============ INITIAL NAV RENDER ============
 function renderNav() {
   const nav = document.getElementById('mainNav');
   if (!nav) return;
-  
-  nav.innerHTML = `
-    <a onclick="navigate('home')">الرئيسية</a>
-    <a onclick="navigate('shop')">المتجر</a>
-    <a onclick="navigate('contact')">تواصل معنا</a>
-  `;
+  nav.innerHTML = `<a onclick="navigate('home')">الرئيسية</a><a onclick="navigate('shop')">المتجر</a><a onclick="navigate('contact')">تواصل معنا</a>`;
 }
 
 renderNav();

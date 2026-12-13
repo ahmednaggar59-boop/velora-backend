@@ -1,116 +1,214 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const path = require('path');
-const helmet = require('helmet');
-const morgan = require('morgan');
-const cookieParser = require('cookie-parser');
-const rateLimit = require('express-rate-limit');
-const mongoose = require('mongoose');
+const crypto = require('crypto');
 
 dotenv.config();
 
 const app = express();
 
-// Security
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' },
-  contentSecurityPolicy: false
+// ============ MIDDLEWARE ============
+app.use(cors({
+  origin: [
+    'http://localhost:5500',
+    'http://127.0.0.1:5500',
+    'http://localhost:3000',
+    'https://velora-backend-gz1i.onrender.com',
+    /^https:\/\/.*\.netlify\.app$/,
+    /^https:\/\/.*\.vercel\.app$/,
+    /^https:\/\/.*\.netlify\.com$/
+  ],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 
-app.use(cors({ origin: '*' }));
-
-// Middleware
 app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-app.use(cookieParser());
-app.use(morgan('dev'));
+app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static('uploads'));
 
-// Rate Limiting
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100
-});
-
-app.use('/api', limiter);
-
-// Uploads
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
-// Routes
+// ============ ROUTES ============
 const authRoutes = require('./routes/auth');
-const categoriesRoutes = require('./routes/categories');
-const contactRoutes = require('./routes/contact');
-const couponsRoutes = require('./routes/coupons');
-const newsletterRoutes = require('./routes/newsletter');
-const ordersRoutes = require('./routes/orders');
-const paymentsRoutes = require('./routes/payments');
-const productsRoutes = require('./routes/products');
-const statsRoutes = require('./routes/stats');
-const uploadRoutes = require('./routes/upload');
-const usersRoutes = require('./routes/users');
-
-// Connect Routes
 app.use('/api/auth', authRoutes);
-app.use('/api/categories', categoriesRoutes);
-app.use('/api/contact', contactRoutes);
-app.use('/api/coupons', couponsRoutes);
-app.use('/api/newsletter', newsletterRoutes);
-app.use('/api/orders', ordersRoutes);
-app.use('/api/payments', paymentsRoutes);
+
+const productsRoutes = require('./routes/products');
 app.use('/api/products', productsRoutes);
-app.use('/api/stats', statsRoutes);
-app.use('/api/upload', uploadRoutes);
+
+const categoriesRoutes = require('./routes/categories');
+app.use('/api/categories', categoriesRoutes);
+
+const ordersRoutes = require('./routes/orders');
+app.use('/api/orders', ordersRoutes);
+
+const usersRoutes = require('./routes/users');
 app.use('/api/users', usersRoutes);
 
-// Frontend
-app.use(express.static(path.join(__dirname, 'frontend')));
+const paymentsRoutes = require('./routes/payments');
+app.use('/api/payments', paymentsRoutes);
 
-// Health Check
+const contactRoutes = require('./routes/contact');
+app.use('/api/contact', contactRoutes);
+
+const newsletterRoutes = require('./routes/newsletter');
+app.use('/api/newsletter', newsletterRoutes);
+
+const couponsRoutes = require('./routes/coupons');
+app.use('/api/coupons', couponsRoutes);
+
+const statsRoutes = require('./routes/stats');
+app.use('/api/stats', statsRoutes);
+
+const uploadRoutes = require('./routes/upload');
+app.use('/api/upload', uploadRoutes);
+
+// ============ PASSWORD RESET ============
+app.post('/api/auth/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    const User = require('./models/User');
+    
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'البريد الإلكتروني غير مسجل' });
+    }
+    
+    // استخدم الدالة الموجودة في User.js
+    const resetToken = user.getResetPasswordToken();
+    await user.save({ validateBeforeSave: false });
+    
+    res.json({ 
+      success: true, 
+      message: 'تم إنشاء رابط إعادة تعيين كلمة المرور',
+      resetToken // في الإنتاج، ابعت ده في الإيميل
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.post('/api/auth/reset-password', async (req, res) => {
+  try {
+    const { token, newPassword } = req.body;
+    const User = require('./models/User');
+    
+    // اعمل hash للـ token عشان تقارنه باللي في الـ database
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+    
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpire: { $gt: Date.now() }
+    });
+    
+    if (!user) {
+      return res.status(400).json({ success: false, message: 'الرابط غير صالح أو منتهي الصلاحية' });
+    }
+    
+    user.password = newPassword;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpire = undefined;
+    await user.save();
+    
+    res.json({ success: true, message: 'تم تغيير كلمة المرور بنجاح' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ============ COUPON VALIDATION ============
+app.post('/api/coupons/validate', async (req, res) => {
+  try {
+    const { code, orderTotal } = req.body;
+    const Coupon = require('./models/Coupon');
+    
+    const coupon = await Coupon.findOne({ 
+      code: code.toUpperCase(),
+      active: true
+    });
+    
+    if (!coupon) {
+      return res.status(404).json({ success: false, message: 'كود الخصم غير صالح' });
+    }
+    
+    if (coupon.maxUses && coupon.uses >= coupon.maxUses) {
+      return res.status(400).json({ success: false, message: 'تم استخدام هذا الكود بالحد الأقصى' });
+    }
+    
+    if (coupon.minOrder && orderTotal < coupon.minOrder) {
+      return res.status(400).json({ 
+        success: false, 
+        message: `الحد الأدنى للطلب ${coupon.minOrder} ج.م` 
+      });
+    }
+    
+    let discount = 0;
+    if (coupon.type === 'percentage') {
+      discount = (orderTotal * coupon.value) / 100;
+    } else {
+      discount = coupon.value;
+    }
+    
+    discount = Math.min(discount, orderTotal);
+    
+    coupon.uses = (coupon.uses || 0) + 1;
+    await coupon.save();
+    
+    res.json({ 
+      success: true, 
+      discount,
+      message: 'تم تطبيق كود الخصم'
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ============ HEALTH CHECK ============
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
-    message: 'VELORA API is running'
+    message: 'VELORA API is running',
+    timestamp: new Date().toISOString()
   });
 });
 
-// Home Page
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'frontend', 'index.html'));
-});
-
-// ✅ Admin Panel (الجديد)
-app.get('/admin', (req, res) => {
-  res.sendFile(path.join(__dirname, 'frontend', 'admin.html'));
-});
-
-// 404
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: `Route ${req.originalUrl} not found`
+  res.json({
+    message: 'VELORA Backend API',
+    version: '1.0.0'
   });
 });
 
-// Error Handler
+// ============ DATABASE ============
+mongoose.connect(process.env.MONGODB_URI, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true
+})
+.then(() => console.log('✅ MongoDB Connected'))
+.catch((err) => {
+  console.error('❌ MongoDB Error:', err.message);
+  process.exit(1);
+});
+
+// ============ ERROR HANDLING ============
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.statusCode || 500).json({
+  console.error('Error:', err.stack);
+  res.status(err.status || 500).json({
     success: false,
     message: err.message || 'Internal Server Error'
   });
 });
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log('✅ MongoDB Connected');
-    const PORT = process.env.PORT || 5000;
-    app.listen(PORT, () => {
-      console.log(`🚀 VELORA running on port ${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error('❌ MongoDB Connection Error:', err.message);
-    process.exit(1);
-  });
+app.use((req, res) => {
+  res.status(404).json({ success: false, message: 'Route not found' });
+});
+
+// ============ START ============
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 VELORA running on port ${PORT}`);
+});
+
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled Rejection:', err.message);
+});
