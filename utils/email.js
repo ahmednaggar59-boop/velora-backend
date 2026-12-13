@@ -1,105 +1,279 @@
-const nodemailer = require('nodemailer');
+const express = require('express');
+const router = express.Router();
+const User = require('../models/User');
+const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const { sendEmail } = require('../utils/email');
 
-// إنشاء transporter (وسيلة إرسال الإيميل)
-const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-  port: process.env.EMAIL_PORT || 587,
-  secure: false, // true للـ 465 port, false للـ 587
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
+const JWT_SECRET = process.env.JWT_SECRET || 'velora_super_secret_key_2026';
+const JWT_EXPIRE = process.env.JWT_EXPIRE || '30d';
+
+// ============ REGISTER (مع OTP) ============
+router.post('/register', async (req, res) => {
+  try {
+    const { name, email, phone, password } = req.body;
+
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ success: false, message: 'البريد الإلكتروني مسجل بالفعل' });
+    }
+
+    const user = await User.create({ name, email, phone, password });
+
+    // توليد OTP
+    const otp = user.generateOTP();
+    await user.save({ validateBeforeSave: false });
+
+    // إرسال OTP بالإيميل
+    try {
+      await sendEmail({
+        to: user.email,
+        subject: 'كود التحقق - VELORA',
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; text-align: center;">
+            <h2 style="color: #c9a961;">مرحباً ${user.name}! 🎉</h2>
+            <p>كود التحقق الخاص بك هو:</p>
+            <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #c9a961; margin: 20px 0;">${otp}</div>
+            <p style="color: #888;">هذا الكود صالح لمدة 10 دقائق.</p>
+            <p style="color: #888; font-size: 12px;">إذا لم تقم بإنشاء هذا الحساب، يرجى تجاهل هذه الرسالة.</p>
+          </div>
+        `
+      });
+    } catch (emailError) {
+      console.log('Email error:', emailError.message);
+    }
+
+    const token = jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, {
+      expiresIn: JWT_EXPIRE
+    });
+
+    res.status(201).json({
+      success: true,
+      user: user.toJSON(),
+      token,
+      message: 'تم إنشاء الحساب. تم إرسال كود التحقق إلى بريدك الإلكتروني.',
+      requiresOTP: true
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
   }
 });
 
-// دالة إرسال الإيميل
-const sendEmail = async (options) => {
+// ============ VERIFY OTP ============
+router.post('/verify-otp', async (req, res) => {
   try {
-    const mailOptions = {
-      from: `"VELORA Store" <${process.env.EMAIL_FROM}>`,
-      to: options.to,
-      subject: options.subject,
-      html: options.html
-    };
+    const { email, otp } = req.body;
 
-    const info = await transporter.sendMail(mailOptions);
-    console.log(`✅ Email sent: ${info.messageId}`);
-    return info;
+    const user = await User.findOne({ email }).select('+password');
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+    }
+
+    const isValid = user.verifyOTP(otp);
+    if (!isValid) {
+      return res.status(400).json({ success: false, message: 'كود التحقق غير صحيح أو منتهي الصلاحية' });
+    }
+
+    await user.save({ validateBeforeSave: false });
+
+    res.json({
+      success: true,
+      message: 'تم التحقق من الحساب بنجاح',
+      user: user.toJSON()
+    });
   } catch (error) {
-    console.error('❌ Email error:', error.message);
-    throw error;
+    res.status(500).json({ success: false, message: error.message });
   }
-};
+});
 
-// قالب إيميل ترحيبي
-const welcomeEmail = (name, email) => {
-  return {
-    to: email,
-    subject: 'Welcome to VELORA! 🎉',
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <h2 style="color: #c9a961;">Welcome to VELORA, ${name}!</h2>
-        <p>Thank you for joining our beauty family. We're excited to have you!</p>
-        <p>Use code <strong style="color: #c9a961;">BEAUTY15</strong> for 15% off your first order.</p>
-        <a href="http://localhost:5500" style="display:inline-block;padding:12px 24px;background:#c9a961;color:white;text-decoration:none;border-radius:4px;margin-top:20px;">Start Shopping</a>
-        <hr style="margin:30px 0;border:none;border-top:1px solid #eee;">
-        <p style="color:#888;font-size:12px;">VELORA - Luxury Beauty Store</p>
-      </div>
-    `
-  };
-};
+// ============ RESEND OTP ============
+router.post('/resend-otp', async (req, res) => {
+  try {
+    const { email } = req.body;
 
-// قالب إيميل تأكيد الطلب
-const orderConfirmationEmail = (name, orderId, total, items) => {
-  const itemsList = items.map(item => 
-    `<li>${item.name} x${item.quantity} - ${item.price * item.quantity} EGP</li>`
-  ).join('');
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+    }
 
-  return {
-    to: name,
-    subject: `Order Confirmation - ${orderId} 📦`,
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <h2 style="color: #c9a961;">Thank you for your order!</h2>
-        <p><strong>Order ID:</strong> ${orderId}</p>
-        <p><strong>Total:</strong> ${total} EGP</p>
-        <h3>Items:</h3>
-        <ul>${itemsList}</ul>
-        <p>We'll contact you soon to confirm delivery.</p>
-        <hr style="margin:30px 0;border:none;border-top:1px solid #eee;">
-        <p style="color:#888;font-size:12px;">VELORA - Luxury Beauty Store</p>
-      </div>
-    `
-  };
-};
+    const otp = user.generateOTP();
+    await user.save({ validateBeforeSave: false });
 
-// قالب إيميل تحديث حالة الطلب
-const orderStatusEmail = (email, name, orderId, status) => {
-  const statusMap = {
-    pending: 'قيد المراجعة',
-    processing: 'قيد التجهيز',
-    shipped: 'تم الشحن',
-    delivered: 'تم التسليم',
-    cancelled: 'ملغي'
-  };
+    try {
+      await sendEmail({
+        to: user.email,
+        subject: 'كود التحقق الجديد - VELORA',
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; text-align: center;">
+            <h2 style="color: #c9a961;">كود تحقق جديد 🔑</h2>
+            <p>مرحباً ${user.name}،</p>
+            <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #c9a961; margin: 20px 0;">${otp}</div>
+            <p style="color: #888;">هذا الكود صالح لمدة 10 دقائق.</p>
+          </div>
+        `
+      });
+    } catch (emailError) {
+      console.log('Email error:', emailError.message);
+    }
 
-  return {
-    to: email,
-    subject: `Order ${orderId} - Status Update 🚚`,
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <h2 style="color: #c9a961;">Order Status Update</h2>
-        <p>Dear ${name},</p>
-        <p>Your order <strong>${orderId}</strong> status has been updated to: <strong style="color: #c9a961;">${statusMap[status] || status}</strong></p>
-        <hr style="margin:30px 0;border:none;border-top:1px solid #eee;">
-        <p style="color:#888;font-size:12px;">VELORA - Luxury Beauty Store</p>
-      </div>
-    `
-  };
-};
+    res.json({
+      success: true,
+      message: 'تم إرسال كود تحقق جديد'
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
 
-module.exports = { 
-  sendEmail, 
-  welcomeEmail, 
-  orderConfirmationEmail, 
-  orderStatusEmail 
-};
+// ============ LOGIN ============
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await User.findOne({ email }).select('+password');
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'بيانات الدخول غير صحيحة' });
+    }
+
+    const isMatch = await user.comparePassword(password);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: 'بيانات الدخول غير صحيحة' });
+    }
+
+    if (!user.isActive) {
+      return res.status(403).json({ success: false, message: 'الحساب معطل' });
+    }
+
+    const token = jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, {
+      expiresIn: JWT_EXPIRE
+    });
+
+    res.json({
+      success: true,
+      user: user.toJSON(),
+      token
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ============ GET PROFILE ============
+router.get('/profile', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(' ')[1];
+    if (!token) {
+      return res.status(401).json({ success: false, message: 'يجب تسجيل الدخول' });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const user = await User.findById(decoded.id);
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+    }
+
+    res.json({ success: true, user: user.toJSON() });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ============ UPDATE PROFILE ============
+router.put('/profile', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(' ')[1];
+    if (!token) {
+      return res.status(401).json({ success: false, message: 'يجب تسجيل الدخول' });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const user = await User.findById(decoded.id);
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+    }
+
+    const { name, email, phone, address, city } = req.body;
+    if (name) user.name = name;
+    if (email) user.email = email;
+    if (phone) user.phone = phone;
+    if (address !== undefined) user.address = address;
+    if (city !== undefined) user.city = city;
+
+    await user.save();
+
+    res.json({ success: true, user: user.toJSON() });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ============ FORGOT PASSWORD (مع OTP) ============
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'البريد الإلكتروني غير مسجل' });
+    }
+
+    // توليد OTP
+    const otp = user.generateOTP();
+    await user.save({ validateBeforeSave: false });
+
+    // إرسال OTP بالإيميل
+    try {
+      await sendEmail({
+        to: user.email,
+        subject: 'كود إعادة تعيين كلمة المرور - VELORA',
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; text-align: center;">
+            <h2 style="color: #c9a961;">إعادة تعيين كلمة المرور 🔐</h2>
+            <p>مرحباً ${user.name}،</p>
+            <p>كود إعادة تعيين كلمة المرور الخاص بك هو:</p>
+            <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #c9a961; margin: 20px 0;">${otp}</div>
+            <p style="color: #888;">هذا الكود صالح لمدة 10 دقائق.</p>
+            <p style="color: #888; font-size: 12px;">إذا لم تطلب هذا، يرجى تجاهل هذه الرسالة.</p>
+          </div>
+        `
+      });
+    } catch (emailError) {
+      console.log('Email error:', emailError.message);
+    }
+
+    res.json({
+      success: true,
+      message: 'تم إرسال كود التحقق إلى بريدك الإلكتروني'
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ============ RESET PASSWORD (بـ OTP) ============
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+
+    const user = await User.findOne({ email }).select('+password');
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+    }
+
+    const isValid = user.verifyOTP(otp);
+    if (!isValid) {
+      return res.status(400).json({ success: false, message: 'كود التحقق غير صحيح أو منتهي الصلاحية' });
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    res.json({ success: true, message: 'تم تغيير كلمة المرور بنجاح' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+module.exports = router;

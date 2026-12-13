@@ -3,11 +3,12 @@ const router = express.Router();
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const sendEmail = require('../utils/email');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'velora_super_secret_key_2026';
 const JWT_EXPIRE = process.env.JWT_EXPIRE || '30d';
 
-// ============ REGISTER ============
+// ============ REGISTER (مع OTP) ============
 router.post('/register', async (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
@@ -19,6 +20,21 @@ router.post('/register', async (req, res) => {
 
     const user = await User.create({ name, email, phone, password });
 
+    // توليد OTP
+    const otp = user.generateOTP();
+    await user.save({ validateBeforeSave: false });
+
+    // إرسال OTP بالإيميل
+    try {
+      await sendEmail({
+        email: user.email,
+        subject: 'كود التحقق - VELORA',
+        message: `مرحباً ${user.name}،\n\nكود التحقق الخاص بك هو: ${otp}\n\nهذا الكود صالح لمدة 10 دقائق.\n\nإذا لم تقم بإنشاء هذا الحساب، يرجى تجاهل هذه الرسالة.`
+      });
+    } catch (emailError) {
+      console.log('Email error:', emailError.message);
+    }
+
     const token = jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, {
       expiresIn: JWT_EXPIRE
     });
@@ -26,7 +42,68 @@ router.post('/register', async (req, res) => {
     res.status(201).json({
       success: true,
       user: user.toJSON(),
-      token
+      token,
+      message: 'تم إنشاء الحساب. تم إرسال كود التحقق إلى بريدك الإلكتروني.',
+      requiresOTP: true
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ============ VERIFY OTP ============
+router.post('/verify-otp', async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    const user = await User.findOne({ email }).select('+password');
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+    }
+
+    const isValid = user.verifyOTP(otp);
+    if (!isValid) {
+      return res.status(400).json({ success: false, message: 'كود التحقق غير صحيح أو منتهي الصلاحية' });
+    }
+
+    await user.save({ validateBeforeSave: false });
+
+    res.json({
+      success: true,
+      message: 'تم التحقق من الحساب بنجاح',
+      user: user.toJSON()
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ============ RESEND OTP ============
+router.post('/resend-otp', async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+    }
+
+    const otp = user.generateOTP();
+    await user.save({ validateBeforeSave: false });
+
+    try {
+      await sendEmail({
+        email: user.email,
+        subject: 'كود التحقق الجديد - VELORA',
+        message: `مرحباً ${user.name}،\n\nكود التحقق الجديد الخاص بك هو: ${otp}\n\nهذا الكود صالح لمدة 10 دقائق.`
+      });
+    } catch (emailError) {
+      console.log('Email error:', emailError.message);
+    }
+
+    res.json({
+      success: true,
+      message: 'تم إرسال كود تحقق جديد'
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -117,7 +194,7 @@ router.put('/profile', async (req, res) => {
   }
 });
 
-// ============ FORGOT PASSWORD ============
+// ============ FORGOT PASSWORD (مع OTP) ============
 router.post('/forgot-password', async (req, res) => {
   try {
     const { email } = req.body;
@@ -127,38 +204,46 @@ router.post('/forgot-password', async (req, res) => {
       return res.status(404).json({ success: false, message: 'البريد الإلكتروني غير مسجل' });
     }
 
-    const resetToken = user.getResetPasswordToken();
+    // توليد OTP
+    const otp = user.generateOTP();
     await user.save({ validateBeforeSave: false });
+
+    // إرسال OTP بالإيميل
+    try {
+      await sendEmail({
+        email: user.email,
+        subject: 'كود إعادة تعيين كلمة المرور - VELORA',
+        message: `مرحباً ${user.name}،\n\nكود إعادة تعيين كلمة المرور الخاص بك هو: ${otp}\n\nهذا الكود صالح لمدة 10 دقائق.\n\nإذا لم تطلب هذا، يرجى تجاهل هذه الرسالة.`
+      });
+    } catch (emailError) {
+      console.log('Email error:', emailError.message);
+    }
 
     res.json({
       success: true,
-      message: 'تم إنشاء رابط إعادة تعيين كلمة المرور',
-      resetToken
+      message: 'تم إرسال كود التحقق إلى بريدك الإلكتروني'
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-// ============ RESET PASSWORD ============
+// ============ RESET PASSWORD (بـ OTP) ============
 router.post('/reset-password', async (req, res) => {
   try {
-    const { token, newPassword } = req.body;
+    const { email, otp, newPassword } = req.body;
 
-    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
-
-    const user = await User.findOne({
-      resetPasswordToken: hashedToken,
-      resetPasswordExpire: { $gt: Date.now() }
-    });
-
+    const user = await User.findOne({ email }).select('+password');
     if (!user) {
-      return res.status(400).json({ success: false, message: 'الرابط غير صالح أو منتهي الصلاحية' });
+      return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+    }
+
+    const isValid = user.verifyOTP(otp);
+    if (!isValid) {
+      return res.status(400).json({ success: false, message: 'كود التحقق غير صحيح أو منتهي الصلاحية' });
     }
 
     user.password = newPassword;
-    user.resetPasswordToken = undefined;
-    user.resetPasswordExpire = undefined;
     await user.save();
 
     res.json({ success: true, message: 'تم تغيير كلمة المرور بنجاح' });

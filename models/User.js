@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 
 const userSchema = new mongoose.Schema({
   name: {
@@ -36,8 +37,11 @@ const userSchema = new mongoose.Schema({
     default: 'customer'
   },
   isActive: { type: Boolean, default: true },
+  isPhoneVerified: { type: Boolean, default: false },
   resetPasswordToken: String,
   resetPasswordExpire: Date,
+  otpCode: String,
+  otpExpire: Date,
   createdAt: { type: Date, default: Date.now }
 });
 
@@ -55,12 +59,30 @@ userSchema.methods.comparePassword = async function(candidatePassword) {
 };
 
 // Generate reset password token
-const crypto = require('crypto');
 userSchema.methods.getResetPasswordToken = function() {
   const resetToken = crypto.randomBytes(32).toString('hex');
   this.resetPasswordToken = crypto.createHash('sha256').update(resetToken).digest('hex');
   this.resetPasswordExpire = Date.now() + 10 * 60 * 1000;
   return resetToken;
+};
+
+// Generate OTP code (6 digits)
+userSchema.methods.generateOTP = function() {
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  this.otpCode = otp;
+  this.otpExpire = Date.now() + 10 * 60 * 1000; // 10 دقائق
+  return otp;
+};
+
+// Verify OTP
+userSchema.methods.verifyOTP = function(code) {
+  if (!this.otpCode || !this.otpExpire) return false;
+  if (Date.now() > this.otpExpire) return false;
+  if (this.otpCode !== code) return false;
+  this.otpCode = undefined;
+  this.otpExpire = undefined;
+  this.isPhoneVerified = true;
+  return true;
 };
 
 // Remove sensitive data from JSON output
@@ -69,6 +91,8 @@ userSchema.methods.toJSON = function() {
   delete obj.password;
   delete obj.resetPasswordToken;
   delete obj.resetPasswordExpire;
+  delete obj.otpCode;
+  delete obj.otpExpire;
   delete obj.__v;
   return obj;
 };
