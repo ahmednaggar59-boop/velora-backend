@@ -2,8 +2,9 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'velora_super_secret_key_2026_change_in_production';
+const JWT_SECRET = process.env.JWT_SECRET || 'velora_super_secret_key_2026';
 const JWT_EXPIRE = process.env.JWT_EXPIRE || '30d';
 
 // ============ REGISTER ============
@@ -143,7 +144,6 @@ router.post('/forgot-password', async (req, res) => {
 router.post('/reset-password', async (req, res) => {
   try {
     const { token, newPassword } = req.body;
-    const crypto = require('crypto');
 
     const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
 

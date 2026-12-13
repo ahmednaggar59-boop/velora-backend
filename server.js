@@ -7,6 +7,9 @@ dotenv.config();
 
 const app = express();
 
+// ============ TRUST PROXY (مهم لـ Render) ============
+app.set('trust proxy', 1);
+
 // ============ MIDDLEWARE ============
 app.use(cors({
   origin: [
@@ -66,7 +69,7 @@ mongoose.connect(process.env.MONGODB_URI)
 
 // ============ ERROR HANDLING ============
 app.use((err, req, res, next) => {
-  console.error('Error:', err.stack);
+  console.error('Error:', err.message);
   res.status(err.status || 500).json({
     success: false,
     message: err.message || 'Internal Server Error'
@@ -81,7 +84,6 @@ app.use((req, res) => {
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 VELORA running on port ${PORT}`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
 });
 
 process.on('unhandledRejection', (err) => {
