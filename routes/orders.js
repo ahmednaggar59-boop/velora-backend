@@ -1,10 +1,38 @@
 const express = require('express');
 const router = express.Router();
+const jwt = require('jsonwebtoken');
 const Order = require('../models/Order');
-const auth = require('../middleware/auth');
+const User = require('../models/User');
+
+// ===== Middleware للتحقق من تسجيل الدخول (معرف جوه الملف) =====
+const protect = async (req, res, next) => {
+  try {
+    let token;
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+      token = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies && req.cookies.token) {
+      token = req.cookies.token;
+    }
+    if (!token) {
+      return res.status(401).json({ success: false, message: 'Not authorized - No token provided' });
+    }
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id);
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'User no longer exists' });
+    }
+    if (!user.isActive) {
+      return res.status(401).json({ success: false, message: 'Account is deactivated' });
+    }
+    req.user = user;
+    next();
+  } catch (error) {
+    return res.status(401).json({ success: false, message: 'Not authorized - Invalid token' });
+  }
+};
 
 // إنشاء طلب جديد
-router.post('/', auth, async (req, res) => {
+router.post('/', protect, async (req, res) => {
   try {
     const { customer, items, subtotal, shipping, discount, couponCode, total, paymentMethod } = req.body;
     if (!items || items.length === 0) {
@@ -32,7 +60,7 @@ router.post('/', auth, async (req, res) => {
 });
 
 // طلباتي
-router.get('/my', auth, async (req, res) => {
+router.get('/my', protect, async (req, res) => {
   try {
     const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
     res.json({ success: true, orders });
@@ -42,7 +70,7 @@ router.get('/my', auth, async (req, res) => {
 });
 
 // كل الطلبات (أدمن)
-router.get('/', auth, async (req, res) => {
+router.get('/', protect, async (req, res) => {
   try {
     if (req.user.role !== 'admin') {
       return res.status(403).json({ success: false, message: 'غير مصرح' });
@@ -68,7 +96,7 @@ router.get('/track/:orderId', async (req, res) => {
 });
 
 // تفاصيل طلب واحد
-router.get('/:id', auth, async (req, res) => {
+router.get('/:id', protect, async (req, res) => {
   try {
     const order = await Order.findById(req.params.id);
     if (!order) {
@@ -84,7 +112,7 @@ router.get('/:id', auth, async (req, res) => {
 });
 
 // تحديث حالة الطلب (أدمن)
-router.put('/:id/status', auth, async (req, res) => {
+router.put('/:id/status', protect, async (req, res) => {
   try {
     if (req.user.role !== 'admin') {
       return res.status(403).json({ success: false, message: 'غير مصرح' });
@@ -105,7 +133,7 @@ router.put('/:id/status', auth, async (req, res) => {
 });
 
 // إلغاء طلب
-router.put('/:id/cancel', auth, async (req, res) => {
+router.put('/:id/cancel', protect, async (req, res) => {
   try {
     const order = await Order.findById(req.params.id);
     if (!order) {
