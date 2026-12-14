@@ -4,245 +4,321 @@ const Category = require('./models/Category');
 const Coupon = require('./models/Coupon');
 require('dotenv').config();
 
-// ===== التصنيفات =====
+// ===== التصنيفات الجديدة =====
 const categories = [
   {
-    name: 'العناية بالبشرة',
-    slug: 'skincare',
-    image: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400',
-    description: 'منتجات العناية بالبشرة من أشهر الماركات العالمية'
+    name: 'باقات المواقع التعريفية',
+    slug: 'website-packages',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400',
+    description: 'مواقع تعريفية احترافية للشركات والأعمال'
   },
   {
-    name: 'المكياج',
-    slug: 'makeup',
-    image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400',
-    description: 'أحدث منتجات المكياج والتجميل'
+    name: 'باقات المتاجر الإلكترونية',
+    slug: 'ecommerce-packages',
+    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400',
+    description: 'متاجر إلكترونية متكاملة للبيع أونلاين'
   },
   {
-    name: 'العطور',
-    slug: 'perfumes',
-    image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=400',
-    description: 'عطور فاخرة للرجال والنساء'
-  },
-  {
-    name: 'العناية بالشعر',
-    slug: 'haircare',
-    image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400',
-    description: 'منتجات العناية بالشعر وفرد الشعر'
+    name: 'خدمات إضافية',
+    slug: 'additional-services',
+    image: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=400',
+    description: 'خدمات إضافية لتحسين متجرك'
   }
 ];
 
-// ===== المنتجات =====
+// ===== الباقات الستة =====
 const products = [
+  // === باقات المواقع التعريفية ===
   {
-    name: 'CHANEL N°5 Eau de Parfum',
-    slug: 'chanel-no5-eau-de-parfum',
-    price: 1200,
-    oldPrice: 1500,
+    name: 'الباقة الأساسية - مواقع تعريفية',
+    slug: 'basic-website-package',
+    price: 24.99,
+    oldPrice: 30,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1541643600914-78b084683601?w=400'],
-    description: 'عطر شانيل الشهير، مزيج راقٍ من الياسمين والورد.',
+    images: ['https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800'],
+    description: 'مناسبة للأفراد والمشاريع الصغيرة. تصميم موقع إلكتروني بسيط مع صفحة رئيسية احترافية وتصميم متجاوب.',
     rating: 5,
-    reviews: 200,
+    reviews: 0,
     featured: true,
-    bestseller: true,
+    bestseller: false,
     badge: 'sale',
-    stock: 50,
+    stock: 999,
     sizes: [],
-    colors: []
+    colors: [],
+    features: [
+      'تصميم موقع إلكتروني بسيط',
+      'صفحة رئيسية احترافية',
+      'تصميم متجاوب مع الهاتف والكمبيوتر',
+      'إضافة معلومات المشروع والخدمات',
+      'صفحة تواصل معنا',
+      'ربط واتساب',
+      'ربط خرائط Google عند الحاجة',
+      'تسليم الموقع جاهزاً للنشر'
+    ],
+    note: 'لا تشمل الاستضافة أو الدومين أو الصيانة المستمرة'
   },
   {
-    name: 'Too Faced Better Than Sex Mascara',
-    slug: 'too-faced-better-than-sex-mascara',
-    price: 320,
-    oldPrice: 400,
+    name: 'الباقة الاحترافية - مواقع تعريفية',
+    slug: 'professional-website-package',
+    price: 39.99,
+    oldPrice: 50,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1631214524020-7e18db9a8f92?w=400'],
-    description: 'ماسكارا تطويل وتكثيف الرموش.',
-    rating: 4.8,
-    reviews: 150,
+    images: ['https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=800'],
+    description: 'مناسبة للشركات والمشاريع التي تريد حضوراً احترافياً. كل مميزات الباقة الأساسية مع صفحات إضافية وتحسين SEO.',
+    rating: 5,
+    reviews: 0,
     featured: true,
     bestseller: true,
     badge: 'best',
-    stock: 80,
+    stock: 999,
     sizes: [],
-    colors: []
+    colors: [],
+    features: [
+      'كل مميزات الباقة الأساسية',
+      'تصميم حتى 5 صفحات داخلية',
+      'تصميم مخصص حسب هوية المشروع',
+      'نموذج تواصل إلكتروني',
+      'تحسين أساسي لمحركات البحث SEO',
+      'ربط Google Analytics',
+      'إضافة روابط حسابات السوشيال ميديا',
+      'تحسين سرعة وأداء الموقع بشكل أساسي',
+      'تعديلان بعد التسليم',
+      'دعم فني لمدة 30 يوماً'
+    ],
+    note: 'الدومين والاستضافة ورسوم بوابات الدفع غير مشمولة'
   },
   {
-    name: 'NARS Blush - Orgasm',
-    slug: 'nars-blush-orgasm',
-    price: 380,
+    name: 'الباقة المتكاملة - مواقع تعريفية',
+    slug: 'premium-website-package',
+    price: 79.99,
+    oldPrice: 99,
+    categoryId: null,
+    images: ['https://images.unsplash.com/photo-1547658719-da2b51169166?w=800'],
+    description: 'مناسبة للشركات والعلامات التجارية. تصميم مخصص بالكامل مع SEO متقدم ودعم فني 90 يوم.',
+    rating: 5,
+    reviews: 0,
+    featured: true,
+    bestseller: true,
+    badge: 'sale',
+    stock: 999,
+    sizes: [],
+    colors: [],
+    features: [
+      'كل مميزات الباقة الاحترافية',
+      'تصميم حتى 10 صفحات داخلية',
+      'تصميم مخصص بالكامل',
+      'تحسين SEO متقدم نسبياً',
+      'ربط أدوات التحليل والتتبع',
+      'إضافة مدونة أو قسم أخبار',
+      'نماذج طلبات واستفسارات متقدمة',
+      'تحسين الأداء والسرعة',
+      '5 تعديلات بعد التسليم',
+      'دعم فني لمدة 90 يوماً',
+      'جلسة تدريب على إدارة الموقع'
+    ],
+    note: 'الدومين والاستضافة ورسوم بوابات الدفع غير مشمولة'
+  },
+  
+  // === باقات المتاجر الإلكترونية ===
+  {
+    name: 'الباقة الأساسية - متاجر إلكترونية',
+    slug: 'basic-ecommerce-package',
+    price: 35,
+    oldPrice: 55,
+    categoryId: null,
+    images: ['https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800'],
+    description: 'إنشاء متجر إلكتروني متكامل تقنياً مع سلة مشتريات ولوحة تحكم.',
+    rating: 5,
+    reviews: 0,
+    featured: true,
+    bestseller: false,
+    badge: 'sale',
+    stock: 999,
+    sizes: [],
+    colors: [],
+    features: [
+      'تصميم واجهة رئيسية أساسية',
+      'صفحات المنتجات والتصنيفات',
+      'سلة المشتريات وإتمام الطلب',
+      'لوحة تحكم خاصة بالمتجر',
+      'تصميم متوافق مع الهاتف والكمبيوتر'
+    ],
+    note: 'الدومين والاستضافة ورسوم بوابات الدفع غير مشمولة'
+  },
+  {
+    name: 'الباقة الاحترافية - متاجر إلكترونية',
+    slug: 'professional-ecommerce-package',
+    price: 65,
+    oldPrice: 70,
+    categoryId: null,
+    images: ['https://images.unsplash.com/photo-1556742111-a301076d9d18?w=800'],
+    description: 'متجر إلكتروني جاهز للبيع مع تصميم احترافي وإضافة 20 منتج.',
+    rating: 5,
+    reviews: 0,
+    featured: true,
+    bestseller: true,
+    badge: 'best',
+    stock: 999,
+    sizes: [],
+    colors: [],
+    features: [
+      'تصميم احترافي ومخصص',
+      'إضافة أول 20 منتجاً',
+      'إعداد طرق الدفع والتوصيل المتاحة',
+      'تجهيز جميع الصفحات الأساسية',
+      'تدريب كامل على لوحة التحكم',
+      '6 عمليات صيانة خلال 6 أشهر',
+      'دعم فني لمدة 6 أشهر'
+    ],
+    note: 'الدومين والاستضافة ورسوم بوابات الدفع غير مشمولة'
+  },
+  {
+    name: 'الباقة المتكاملة - متاجر إلكترونية',
+    slug: 'premium-ecommerce-package',
+    price: 90,
+    oldPrice: 130,
+    categoryId: null,
+    images: ['https://images.unsplash.com/photo-1556742393-d75f468bfcb0?w=800'],
+    description: 'متجر إلكتروني متكامل بتصميم احترافي مع 50 منتج ودعم فني سنة كاملة.',
+    rating: 5,
+    reviews: 0,
+    featured: true,
+    bestseller: true,
+    badge: 'sale',
+    stock: 999,
+    sizes: [],
+    colors: [],
+    features: [
+      'إضافة أول 50 منتجاً',
+      'إعداد الدفع والتوصيل',
+      'تجهيز حسابات سوشيال ميديا (منصتان)',
+      'ربط المتجر بحسابات التواصل',
+      'إضافة منتجات جديدة خلال مدة الاشتراك',
+      'تعديلات على المحتوى والتصميم',
+      'صيانة ودعم فني لمدة سنة كاملة'
+    ],
+    note: 'الدومين والاستضافة ورسوم بوابات الدفع غير مشمولة'
+  }
+];
+
+// ===== الخدمات الإضافية =====
+const additionalServices = [
+  {
+    name: 'إضافة 10 منتجات إضافية',
+    slug: 'add-10-products',
+    price: 0,
     oldPrice: 0,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=400'],
-    description: 'أحمر خدود NARS الشهير بلمعة ذهبية.',
-    rating: 4.7,
-    reviews: 120,
-    featured: true,
-    bestseller: true,
-    badge: 'best',
-    stock: 60,
-    sizes: [],
-    colors: []
-  },
-  {
-    name: 'كريم مرطب فاخر',
-    slug: 'luxury-moisturizing-cream',
-    price: 450,
-    oldPrice: 600,
-    categoryId: null,
-    images: ['https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400'],
-    description: 'كريم مرطب للبشرة الجافة والحساسة.',
-    rating: 4.5,
-    reviews: 95,
-    featured: true,
+    images: ['https://images.unsplash.com/photo-1553877522-43269d4ea984?w=400'],
+    description: 'إضافة 10 منتجات إضافية لمتجرك',
+    rating: 5,
+    reviews: 0,
+    featured: false,
     bestseller: false,
-    badge: 'new',
-    stock: 100,
+    badge: '',
+    stock: 999,
     sizes: [],
     colors: []
   },
   {
-    name: 'أحمر شفاه مات طويل الثبات',
-    slug: 'long-lasting-matte-lipstick',
-    price: 280,
-    oldPrice: 350,
-    categoryId: null,
-    images: ['https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400'],
-    description: 'أحمر شفاه بتركيبة مات تدوم حتى 12 ساعة.',
-    rating: 4.6,
-    reviews: 85,
-    featured: true,
-    bestseller: false,
-    badge: 'new',
-    stock: 120,
-    sizes: [],
-    colors: [
-      { name: 'أحمر', hex: '#c0392b' },
-      { name: 'وردي', hex: '#e74c3c' },
-      { name: 'بنفسجي', hex: '#8e44ad' }
-    ]
-  },
-  {
-    name: 'سيروم فيتامين سي لتفتيح البشرة',
-    slug: 'vitamin-c-brightening-serum',
-    price: 520,
-    oldPrice: 700,
-    categoryId: null,
-    images: ['https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400'],
-    description: 'سيروم فيتامين سي المركز لتفتيح البشرة.',
-    rating: 4.9,
-    reviews: 180,
-    featured: true,
-    bestseller: true,
-    badge: 'sale',
-    stock: 70,
-    sizes: [],
-    colors: []
-  },
-  {
-    name: 'باليت ظلال العيون 12 لون',
-    slug: '12-color-eyeshadow-palette',
-    price: 650,
-    oldPrice: 800,
-    categoryId: null,
-    images: ['https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=400'],
-    description: 'باليت ظلال عيون احترافي 12 لون.',
-    rating: 4.7,
-    reviews: 110,
-    featured: true,
-    bestseller: true,
-    badge: 'sale',
-    stock: 45,
-    sizes: [],
-    colors: []
-  },
-  {
-    name: 'شامبو مغذي للشعر الجاف',
-    slug: 'nourishing-shampoo-dry-hair',
-    price: 220,
+    name: 'شراء دومين واستضافة',
+    slug: 'domain-hosting',
+    price: 0,
     oldPrice: 0,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=400'],
-    description: 'شامبو طبيعي مغذي للشعر الجاف.',
-    rating: 4.4,
-    reviews: 75,
-    featured: false,
-    bestseller: true,
-    badge: 'best',
-    stock: 150,
-    sizes: [],
-    colors: []
-  },
-  {
-    name: 'كريم أساس فل كفر',
-    slug: 'full-coverage-foundation',
-    price: 380,
-    oldPrice: 480,
-    categoryId: null,
-    images: ['https://images.unsplash.com/photo-1590156546946-ce55a12a6a5d?w=400'],
-    description: 'كريم أساس بتغطية كاملة وثبات عالي.',
-    rating: 4.8,
-    reviews: 140,
-    featured: true,
-    bestseller: true,
-    badge: 'sale',
-    stock: 90,
-    sizes: [],
-    colors: [
-      { name: 'فاتح', hex: '#f5d0b5' },
-      { name: 'متوسط', hex: '#d4a574' },
-      { name: 'داكن', hex: '#8d5524' }
-    ]
-  },
-  {
-    name: 'عطر رجالي فاخر',
-    slug: 'luxury-mens-perfume',
-    price: 950,
-    oldPrice: 1200,
-    categoryId: null,
-    images: ['https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=400'],
-    description: 'عطر رجالي فاخر بنفحات خشبية وعنبرية.',
-    rating: 4.6,
-    reviews: 90,
-    featured: true,
-    bestseller: false,
-    badge: 'new',
-    stock: 40,
-    sizes: [],
-    colors: []
-  },
-  {
-    name: 'بلسم ترطيب للشعر',
-    slug: 'hair-moisturizing-conditioner',
-    price: 180,
-    oldPrice: 250,
-    categoryId: null,
-    images: ['https://images.unsplash.com/photo-1526947425960-945c6e72858f?w=400'],
-    description: 'بلسم مرطب للشعر الجاف.',
-    rating: 4.3,
-    reviews: 60,
+    images: ['https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400'],
+    description: 'شراء دومين واستضافة سنوية',
+    rating: 5,
+    reviews: 0,
     featured: false,
     bestseller: false,
-    badge: 'sale',
-    stock: 200,
+    badge: '',
+    stock: 999,
     sizes: [],
     colors: []
   },
   {
-    name: 'ماسك للوجه بالطين',
-    slug: 'clay-face-mask',
-    price: 290,
+    name: 'ربط بوابة دفع إلكتروني',
+    slug: 'payment-gateway',
+    price: 0,
     oldPrice: 0,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=400'],
-    description: 'ماسك طين طبيعي لتنظيف البشرة.',
-    rating: 4.5,
-    reviews: 70,
+    images: ['https://images.unsplash.com/photo-1556742044-3c52d6e88c62?w=400'],
+    description: 'ربط بوابة دفع إلكتروني آمنة',
+    rating: 5,
+    reviews: 0,
     featured: false,
-    bestseller: true,
-    badge: 'best',
-    stock: 110,
+    bestseller: false,
+    badge: '',
+    stock: 999,
+    sizes: [],
+    colors: []
+  },
+  {
+    name: 'تصميم شعار وهوية بصرية',
+    slug: 'logo-branding',
+    price: 0,
+    oldPrice: 0,
+    categoryId: null,
+    images: ['https://images.unsplash.com/photo-1626785774573-4b799315345d?w=400'],
+    description: 'تصميم شعار احترافي وهوية بصرية كاملة',
+    rating: 5,
+    reviews: 0,
+    featured: false,
+    bestseller: false,
+    badge: '',
+    stock: 999,
+    sizes: [],
+    colors: []
+  },
+  {
+    name: 'إدارة حسابات السوشيال ميديا',
+    slug: 'social-media-management',
+    price: 0,
+    oldPrice: 0,
+    categoryId: null,
+    images: ['https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400'],
+    description: 'إدارة احترافية لحسابات السوشيال ميديا',
+    rating: 5,
+    reviews: 0,
+    featured: false,
+    bestseller: false,
+    badge: '',
+    stock: 999,
+    sizes: [],
+    colors: []
+  },
+  {
+    name: 'كتابة محتوى احترافي',
+    slug: 'content-writing',
+    price: 0,
+    oldPrice: 0,
+    categoryId: null,
+    images: ['https://images.unsplash.com/photo-1455390582262-044cdead277a?w=400'],
+    description: 'كتابة محتوى احترافي لمتجرك',
+    rating: 5,
+    reviews: 0,
+    featured: false,
+    bestseller: false,
+    badge: '',
+    stock: 999,
+    sizes: [],
+    colors: []
+  },
+  {
+    name: 'صيانة شهرية بعد انتهاء الباقة',
+    slug: 'monthly-maintenance',
+    price: 0,
+    oldPrice: 0,
+    categoryId: null,
+    images: ['https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=400'],
+    description: 'صيانة شهرية مستمرة لمتجرك',
+    rating: 5,
+    reviews: 0,
+    featured: false,
+    bestseller: false,
+    badge: '',
+    stock: 999,
     sizes: [],
     colors: []
   }
@@ -266,33 +342,42 @@ async function seed() {
     const createdCategories = await Category.insertMany(categories);
     console.log(`✅ تم إضافة ${createdCategories.length} تصنيفات`);
 
-    // ربط المنتجات بالتصنيفات
+    // ربط الباقات بالتصنيفات
     const productsWithCategories = products.map((p, i) => ({
       ...p,
-      categoryId: createdCategories[i % createdCategories.length]._id
+      categoryId: createdCategories[i % 2]._id // أول 3 للمواقع، آخر 3 للمتاجر
     }));
 
     await Product.insertMany(productsWithCategories);
-    console.log(`✅ تم إضافة ${productsWithCategories.length} منتج`);
+    console.log(`✅ تم إضافة ${productsWithCategories.length} باقة`);
+
+    // إضافة الخدمات الإضافية
+    const servicesWithCategories = additionalServices.map(s => ({
+      ...s,
+      categoryId: createdCategories[2]._id // تصنيف الخدمات الإضافية
+    }));
+
+    await Product.insertMany(servicesWithCategories);
+    console.log(`✅ تم إضافة ${servicesWithCategories.length} خدمة إضافية`);
 
     // إضافة كود الخصم
     try {
-      const existingCoupon = await Coupon.findOne({ code: 'BEAUTY15' });
+      const existingCoupon = await Coupon.findOne({ code: 'STORIQ20' });
       if (!existingCoupon) {
         await Coupon.create({
-          code: 'BEAUTY15',
+          code: 'STORIQ20',
           type: 'percentage',
-          value: 15,
-          minOrder: 200,
-          maxDiscount: 100,
+          value: 20,
+          minOrder: 50,
+          maxDiscount: 50,
           usageLimit: 1000,
           usedCount: 0,
           isActive: true,
           expiryDate: new Date('2027-12-31')
         });
-        console.log('✅ تم إضافة كود الخصم: BEAUTY15');
+        console.log('✅ تم إضافة كود الخصم: STORIQ20');
       } else {
-        console.log('⚠️  كود الخصم BEAUTY15 موجود بالفعل');
+        console.log('⚠️  كود الخصم STORIQ20 موجود بالفعل');
       }
     } catch (error) {
       console.log('⚠️  لم يتم إضافة كود الخصم:', error.message);
@@ -301,7 +386,8 @@ async function seed() {
     console.log('\n🎉 تم تنفيذ الـ Seed بنجاح!');
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log(`📂 التصنيفات: ${createdCategories.length}`);
-    console.log(`🛍️  المنتجات: ${productsWithCategories.length}`);
+    console.log(`🛍️  الباقات: ${productsWithCategories.length}`);
+    console.log(`⚙️  الخدمات الإضافية: ${servicesWithCategories.length}`);
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
     process.exit(0);

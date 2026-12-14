@@ -7,7 +7,7 @@ dotenv.config();
 
 const app = express();
 
-// ============ TRUST PROXY (مهم لـ Render) ============
+// ============ TRUST PROXY ============
 app.set('trust proxy', 1);
 
 // ============ MIDDLEWARE ============
@@ -37,6 +37,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/categories', require('./routes/categories'));
 app.use('/api/orders', require('./routes/orders'));
+app.use('/api/admin', require('./routes/admin'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/payments', require('./routes/payments'));
 app.use('/api/contact', require('./routes/contact'));
@@ -49,14 +50,14 @@ app.use('/api/upload', require('./routes/upload'));
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
-    message: 'VELORA API is running',
+    message: 'STORIQ API is running',
     timestamp: new Date().toISOString()
   });
 });
 
 app.get('/', (req, res) => {
   res.json({
-    message: 'VELORA Backend API',
+    message: 'STORIQ Backend API',
     version: '1.0.0'
   });
 });
@@ -85,7 +86,7 @@ app.use((req, res) => {
 // ============ START ============
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 VELORA running on port ${PORT}`);
+  console.log(`🚀 STORIQ running on port ${PORT}`);
 });
 
 process.on('unhandledRejection', (err) => {
