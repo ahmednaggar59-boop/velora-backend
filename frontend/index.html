@@ -533,7 +533,7 @@ async function submitSellForm(e){
     </div>
   </div>`;
   document.getElementById('modal').classList.add('active');
-  try{await apiRequest('/messages/sell',{method:'POST',body:JSON.stringify(data)})}catch(err){}
+  try{await apiRequest('/contact/sell',{method:'POST',body:JSON.stringify(data)})}catch(err){}
   e.target.reset();
 }
 
@@ -748,7 +748,7 @@ async function submitOrder(event){event.preventDefault();const formData=new Form
 function showOrderSuccessModal(order){const modal=document.getElementById('modal');const modalContent=document.getElementById('modalContent');const orderId=order?.orderId||'';modalContent.innerHTML=`<div style="text-align:center;padding:30px 20px"><div style="width:90px;height:90px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px"><i class="fas fa-check" style="font-size:45px;color:var(--white)"></i></div><h2 style="font-family:'Tajawal';margin-bottom:12px;color:var(--gold)">${t('orderSuccess')}</h2><p style="color:var(--gray);margin-bottom:15px;font-size:15px">${t('orderReceived')}</p><div style="background:var(--dark);border:1px solid var(--gold);border-radius:8px;padding:12px;margin-bottom:15px"><p style="color:var(--gray);font-size:13px;margin-bottom:5px">${t('orderNumber')}</p><p style="color:var(--gold);font-size:20px;font-weight:900;font-family:monospace;margin:0">${orderId}</p></div><p style="color:var(--white);font-size:15px;font-weight:600;margin-bottom:20px">${t('waitSupport')}</p><p style="color:var(--gray);font-size:13px;margin-bottom:20px">${t('contactWithin24')}</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a href="https://wa.me/${PHONE}?text=${encodeURIComponent('Hello STORIQ 👋\n\nOrder: '+orderId+'\n\nPlease contact me')}" target="_blank" class="btn" style="background:#25d366"><i class="fab fa-whatsapp"></i> ${t('contactWhatsApp')}</a><button class="btn btn-outline" onclick="closeModal();navigate('home')">${t('backHome')}</button></div></div>`;modal.classList.add('active')}
 function closeModal(){document.getElementById('modal').classList.remove('active')}
 function viewOrderDetails(orderId){navigate('order-status',orderId)}
-async function submitContact(event){event.preventDefault();const formData=new FormData(event.target);try{await apiRequest('/contact',{method:'POST',body:JSON.stringify({name:formData.get('name'),email:formData.get('email'),subject:formData.get('subject'),message:formData.get('message')})});showToast('تم إرسال رسالتك بنجاح ✓');event.target.reset()}catch(error){showToast('حدث خطأ، حاول مرة أخرى','error')}}
+async function submitContact(event){event.preventDefault();const formData=new FormData(event.target);try{await apiRequest('/contact/message',{method:'POST',body:JSON.stringify({name:formData.get('name'),email:formData.get('email'),subject:formData.get('subject'),message:formData.get('message')})});showToast('تم إرسال رسالتك بنجاح ✓');event.target.reset()}catch(error){showToast('حدث خطأ، حاول مرة أخرى','error')}}
 function filterByCategory(catSlug){const cat=state.categories.find(c=>c.slug===catSlug||c._id===catSlug);if(cat){state.filters.category=cat._id;navigate('shop');setTimeout(()=>renderShopProducts(),200)}}
 function viewProduct(product){navigate('product',product)}
 async function loadMyOrdersTrack(){if(!state.user)return;try{const data=await apiRequest('/orders/my');renderMyOrdersList(data.orders||[])}catch(error){}}
