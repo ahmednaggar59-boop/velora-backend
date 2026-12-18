@@ -3,15 +3,18 @@ const router = express.Router();
 const Message = require('../models/Message');
 const auth = require('../middleware/auth');
 
-// إرسال رسالة جديدة (من الموقع)
+// إرسال رسالة جديدة (من الموقع - بدون مصادقة)
 router.post('/', async (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
+    if (!name || !email || !subject || !message) {
+      return res.status(400).json({ message: 'جميع الحقول مطلوبة' });
+    }
     const newMessage = new Message({ name, email, subject, message });
     await newMessage.save();
     res.status(201).json({ success: true, message: 'تم إرسال الرسالة بنجاح' });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ message: error.message });
   }
 });
 

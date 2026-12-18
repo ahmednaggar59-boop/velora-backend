@@ -41,6 +41,8 @@ app.use('/api/admin', require('./routes/admin'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/payments', require('./routes/payments'));
 app.use('/api/contact', require('./routes/contact'));
+app.use('/api/messages', require('./routes/messages'));
+app.use('/api/sell-account', require('./routes/sellAccount'));
 app.use('/api/newsletter', require('./routes/newsletter'));
 app.use('/api/coupons', require('./routes/coupons'));
 app.use('/api/stats', require('./routes/stats'));
