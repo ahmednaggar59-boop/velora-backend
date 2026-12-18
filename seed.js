@@ -7,36 +7,42 @@ require('dotenv').config();
 // ===== التصنيفات الجديدة =====
 const categories = [
   {
-    name: 'باقات المواقع التعريفية',
-    slug: 'website-packages',
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400',
-    description: 'مواقع تعريفية احترافية للشركات والأعمال'
+    name: 'حسابات فري فاير',
+    slug: 'free-fire',
+    image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400',
+    description: 'حسابات Free Fire بمستويات مختلفة'
   },
   {
-    name: 'باقات المتاجر الإلكترونية',
-    slug: 'ecommerce-packages',
-    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400',
-    description: 'متاجر إلكترونية متكاملة للبيع أونلاين'
+    name: 'حسابات ببجي',
+    slug: 'pubg',
+    image: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400',
+    description: 'حسابات PUBG Mobile بمستويات وسكنات مختلفة'
   },
   {
-    name: 'خدمات إضافية',
-    slug: 'additional-services',
-    image: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=400',
-    description: 'خدمات إضافية لتحسين متجرك'
+    name: 'حسابات روبلوكس',
+    slug: 'roblox',
+    image: 'https://images.unsplash.com/photo-1614294148960-9aa740632a87?w=400',
+    description: 'حسابات Roblox مع Robux وسكنات نادرة'
+  },
+  {
+    name: 'حسابات أخرى',
+    slug: 'other-games',
+    image: 'https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=400',
+    description: 'حسابات ألعاب أخرى (Fortnite, COD, etc.)'
   }
 ];
 
-// ===== الباقات الستة =====
+// ===== المنتجات الجديدة =====
 const products = [
-  // === باقات المواقع التعريفية ===
+  // === Free Fire ===
   {
-    name: 'الباقة الأساسية - مواقع تعريفية',
-    slug: 'basic-website-package',
-    price: 24.99,
-    oldPrice: 30,
+    name: 'حساب فري فاير - مستوى 50',
+    slug: 'ff-level-50',
+    price: 25,
+    oldPrice: 35,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800'],
-    description: 'مناسبة للأفراد والمشاريع الصغيرة. تصميم موقع إلكتروني بسيط مع صفحة رئيسية احترافية وتصميم متجاوب.',
+    images: ['https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800'],
+    description: 'حساب Free Fire مستوى 50 مع سكنات نادرة',
     rating: 5,
     reviews: 0,
     featured: true,
@@ -46,25 +52,22 @@ const products = [
     sizes: [],
     colors: [],
     features: [
-      'تصميم موقع إلكتروني بسيط',
-      'صفحة رئيسية احترافية',
-      'تصميم متجاوب مع الهاتف والكمبيوتر',
-      'إضافة معلومات المشروع والخدمات',
-      'صفحة تواصل معنا',
-      'ربط واتساب',
-      'ربط خرائط Google عند الحاجة',
-      'تسليم الموقع جاهزاً للنشر'
+      'المستوى: 50',
+      'سكنات نادرة: 15+',
+      'أسلحة مطورة: 10+',
+      'شخصيات: 8',
+      'تسليم فوري'
     ],
-    note: 'لا تشمل الاستضافة أو الدومين أو الصيانة المستمرة'
+    note: 'تسليم الحساب خلال 24 ساعة'
   },
   {
-    name: 'الباقة الاحترافية - مواقع تعريفية',
-    slug: 'professional-website-package',
-    price: 39.99,
-    oldPrice: 50,
+    name: 'حساب فري فاير - مستوى 70',
+    slug: 'ff-level-70',
+    price: 45,
+    oldPrice: 60,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=800'],
-    description: 'مناسبة للشركات والمشاريع التي تريد حضوراً احترافياً. كل مميزات الباقة الأساسية مع صفحات إضافية وتحسين SEO.',
+    images: ['https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800'],
+    description: 'حساب Free Fire مستوى 70 مع سكنات أسطورية',
     rating: 5,
     reviews: 0,
     featured: true,
@@ -74,27 +77,22 @@ const products = [
     sizes: [],
     colors: [],
     features: [
-      'كل مميزات الباقة الأساسية',
-      'تصميم حتى 5 صفحات داخلية',
-      'تصميم مخصص حسب هوية المشروع',
-      'نموذج تواصل إلكتروني',
-      'تحسين أساسي لمحركات البحث SEO',
-      'ربط Google Analytics',
-      'إضافة روابط حسابات السوشيال ميديا',
-      'تحسين سرعة وأداء الموقع بشكل أساسي',
-      'تعديلان بعد التسليم',
-      'دعم فني لمدة 30 يوماً'
+      'المستوى: 70',
+      'سكنات أسطورية: 25+',
+      'أسلحة مطورة: 20+',
+      'شخصيات: 15',
+      'تسليم فوري'
     ],
-    note: 'الدومين والاستضافة ورسوم بوابات الدفع غير مشمولة'
+    note: 'تسليم الحساب خلال 24 ساعة'
   },
   {
-    name: 'الباقة المتكاملة - مواقع تعريفية',
-    slug: 'premium-website-package',
-    price: 79.99,
-    oldPrice: 99,
+    name: 'حساب فري فاير - مستوى 80 (بريميوم)',
+    slug: 'ff-level-80',
+    price: 75,
+    oldPrice: 100,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1547658719-da2b51169166?w=800'],
-    description: 'مناسبة للشركات والعلامات التجارية. تصميم مخصص بالكامل مع SEO متقدم ودعم فني 90 يوم.',
+    images: ['https://images.unsplash.com/photo-1614294148960-9aa740632a87?w=800'],
+    description: 'حساب Free Fire مستوى 80 مع كل السكنات',
     rating: 5,
     reviews: 0,
     featured: true,
@@ -104,30 +102,24 @@ const products = [
     sizes: [],
     colors: [],
     features: [
-      'كل مميزات الباقة الاحترافية',
-      'تصميم حتى 10 صفحات داخلية',
-      'تصميم مخصص بالكامل',
-      'تحسين SEO متقدم نسبياً',
-      'ربط أدوات التحليل والتتبع',
-      'إضافة مدونة أو قسم أخبار',
-      'نماذج طلبات واستفسارات متقدمة',
-      'تحسين الأداء والسرعة',
-      '5 تعديلات بعد التسليم',
-      'دعم فني لمدة 90 يوماً',
-      'جلسة تدريب على إدارة الموقع'
+      'المستوى: 80',
+      'جميع السكنات النادرة',
+      'أسلحة مطورة: 30+',
+      'شخصيات: 20+',
+      'تسليم فوري'
     ],
-    note: 'الدومين والاستضافة ورسوم بوابات الدفع غير مشمولة'
+    note: 'تسليم الحساب خلال 24 ساعة'
   },
-  
-  // === باقات المتاجر الإلكترونية ===
+
+  // === PUBG ===
   {
-    name: 'الباقة الأساسية - متاجر إلكترونية',
-    slug: 'basic-ecommerce-package',
-    price: 35,
-    oldPrice: 55,
+    name: 'حساب ببجي - مستوى 60',
+    slug: 'pubg-level-60',
+    price: 30,
+    oldPrice: 45,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800'],
-    description: 'إنشاء متجر إلكتروني متكامل تقنياً مع سلة مشتريات ولوحة تحكم.',
+    images: ['https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800'],
+    description: 'حساب PUBG Mobile مستوى 60',
     rating: 5,
     reviews: 0,
     featured: true,
@@ -137,22 +129,22 @@ const products = [
     sizes: [],
     colors: [],
     features: [
-      'تصميم واجهة رئيسية أساسية',
-      'صفحات المنتجات والتصنيفات',
-      'سلة المشتريات وإتمام الطلب',
-      'لوحة تحكم خاصة بالمتجر',
-      'تصميم متوافق مع الهاتف والكمبيوتر'
+      'المستوى: 60',
+      'سكنات أسلحة: 20+',
+      'ملابس نادرة: 15+',
+      'سيارات: 5',
+      'تسليم فوري'
     ],
-    note: 'الدومين والاستضافة ورسوم بوابات الدفع غير مشمولة'
+    note: 'تسليم الحساب خلال 24 ساعة'
   },
   {
-    name: 'الباقة الاحترافية - متاجر إلكترونية',
-    slug: 'professional-ecommerce-package',
-    price: 65,
-    oldPrice: 70,
+    name: 'حساب ببجي - مستوى 80',
+    slug: 'pubg-level-80',
+    price: 55,
+    oldPrice: 75,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1556742111-a301076d9d18?w=800'],
-    description: 'متجر إلكتروني جاهز للبيع مع تصميم احترافي وإضافة 20 منتج.',
+    images: ['https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800'],
+    description: 'حساب PUBG Mobile مستوى 80 مع سكنات نادرة',
     rating: 5,
     reviews: 0,
     featured: true,
@@ -162,24 +154,22 @@ const products = [
     sizes: [],
     colors: [],
     features: [
-      'تصميم احترافي ومخصص',
-      'إضافة أول 20 منتجاً',
-      'إعداد طرق الدفع والتوصيل المتاحة',
-      'تجهيز جميع الصفحات الأساسية',
-      'تدريب كامل على لوحة التحكم',
-      '6 عمليات صيانة خلال 6 أشهر',
-      'دعم فني لمدة 6 أشهر'
+      'المستوى: 80',
+      'سكنات أسلحة: 35+',
+      'ملابس نادرة: 25+',
+      'سيارات: 10',
+      'تسليم فوري'
     ],
-    note: 'الدومين والاستضافة ورسوم بوابات الدفع غير مشمولة'
+    note: 'تسليم الحساب خلال 24 ساعة'
   },
   {
-    name: 'الباقة المتكاملة - متاجر إلكترونية',
-    slug: 'premium-ecommerce-package',
-    price: 90,
+    name: 'حساب ببجي - مستوى 100 (كونكر)',
+    slug: 'pubg-level-100',
+    price: 95,
     oldPrice: 130,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1556742393-d75f468bfcb0?w=800'],
-    description: 'متجر إلكتروني متكامل بتصميم احترافي مع 50 منتج ودعم فني سنة كاملة.',
+    images: ['https://images.unsplash.com/photo-1614294148960-9aa740632a87?w=800'],
+    description: 'حساب PUBG Mobile مستوى 100 مع كل السكنات',
     rating: 5,
     reviews: 0,
     featured: true,
@@ -189,138 +179,167 @@ const products = [
     sizes: [],
     colors: [],
     features: [
-      'إضافة أول 50 منتجاً',
-      'إعداد الدفع والتوصيل',
-      'تجهيز حسابات سوشيال ميديا (منصتان)',
-      'ربط المتجر بحسابات التواصل',
-      'إضافة منتجات جديدة خلال مدة الاشتراك',
-      'تعديلات على المحتوى والتصميم',
-      'صيانة ودعم فني لمدة سنة كاملة'
+      'المستوى: 100',
+      'جميع السكنات النادرة',
+      'سكنات أسلحة: 50+',
+      'ملابس: 40+',
+      'تسليم فوري'
     ],
-    note: 'الدومين والاستضافة ورسوم بوابات الدفع غير مشمولة'
-  }
-];
+    note: 'تسليم الحساب خلال 24 ساعة'
+  },
 
-// ===== الخدمات الإضافية =====
-const additionalServices = [
+  // === Roblox ===
   {
-    name: 'إضافة 10 منتجات إضافية',
-    slug: 'add-10-products',
-    price: 0,
-    oldPrice: 0,
+    name: 'حساب روبلوكس - 1000 Robux',
+    slug: 'roblox-1000',
+    price: 20,
+    oldPrice: 30,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1553877522-43269d4ea984?w=400'],
-    description: 'إضافة 10 منتجات إضافية لمتجرك',
+    images: ['https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800'],
+    description: 'حساب Roblox مع 1000 Robux',
     rating: 5,
     reviews: 0,
-    featured: false,
+    featured: true,
     bestseller: false,
-    badge: '',
+    badge: 'sale',
     stock: 999,
     sizes: [],
-    colors: []
+    colors: [],
+    features: [
+      'Robux: 1000',
+      'سكنات نادرة: 5+',
+      'ألعاب مفضلة: 10+',
+      'أصدقاء: 50+',
+      'تسليم فوري'
+    ],
+    note: 'تسليم الحساب خلال 24 ساعة'
   },
   {
-    name: 'شراء دومين واستضافة',
-    slug: 'domain-hosting',
-    price: 0,
-    oldPrice: 0,
+    name: 'حساب روبلوكس - 5000 Robux',
+    slug: 'roblox-5000',
+    price: 65,
+    oldPrice: 90,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400'],
-    description: 'شراء دومين واستضافة سنوية',
+    images: ['https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800'],
+    description: 'حساب Roblox مع 5000 Robux وسكنات نادرة',
     rating: 5,
     reviews: 0,
-    featured: false,
-    bestseller: false,
-    badge: '',
+    featured: true,
+    bestseller: true,
+    badge: 'best',
     stock: 999,
     sizes: [],
-    colors: []
+    colors: [],
+    features: [
+      'Robux: 5000',
+      'سكنات نادرة: 15+',
+      'ألعاب مفضلة: 20+',
+      'أصدقاء: 100+',
+      'تسليم فوري'
+    ],
+    note: 'تسليم الحساب خلال 24 ساعة'
   },
   {
-    name: 'ربط بوابة دفع إلكتروني',
-    slug: 'payment-gateway',
-    price: 0,
-    oldPrice: 0,
+    name: 'حساب روبلوكس - 10000 Robux (بريميوم)',
+    slug: 'roblox-10000',
+    price: 110,
+    oldPrice: 150,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1556742044-3c52d6e88c62?w=400'],
-    description: 'ربط بوابة دفع إلكتروني آمنة',
+    images: ['https://images.unsplash.com/photo-1614294148960-9aa740632a87?w=800'],
+    description: 'حساب Roblox مع 10000 Robux وكل السكنات',
     rating: 5,
     reviews: 0,
-    featured: false,
-    bestseller: false,
-    badge: '',
+    featured: true,
+    bestseller: true,
+    badge: 'sale',
     stock: 999,
     sizes: [],
-    colors: []
+    colors: [],
+    features: [
+      'Robux: 10000',
+      'جميع السكنات النادرة',
+      'ألعاب مفضلة: 30+',
+      'أصدقاء: 200+',
+      'تسليم فوري'
+    ],
+    note: 'تسليم الحساب خلال 24 ساعة'
+  },
+
+  // === Other Games ===
+  {
+    name: 'حساب فورتنايت - مستوى 100',
+    slug: 'fortnite-level-100',
+    price: 40,
+    oldPrice: 55,
+    categoryId: null,
+    images: ['https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=800'],
+    description: 'حساب Fortnite مستوى 100 مع سكنات نادرة',
+    rating: 5,
+    reviews: 0,
+    featured: true,
+    bestseller: false,
+    badge: 'sale',
+    stock: 999,
+    sizes: [],
+    colors: [],
+    features: [
+      'المستوى: 100',
+      'سكنات نادرة: 20+',
+      'أسلحة: 15+',
+      'Battle Pass: مكتمل',
+      'تسليم فوري'
+    ],
+    note: 'تسليم الحساب خلال 24 ساعة'
   },
   {
-    name: 'تصميم شعار وهوية بصرية',
-    slug: 'logo-branding',
-    price: 0,
-    oldPrice: 0,
+    name: 'حساب Call of Duty Mobile',
+    slug: 'cod-mobile',
+    price: 35,
+    oldPrice: 50,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1626785774573-4b799315345d?w=400'],
-    description: 'تصميم شعار احترافي وهوية بصرية كاملة',
+    images: ['https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800'],
+    description: 'حساب COD Mobile مع أسلحة مطورة',
     rating: 5,
     reviews: 0,
-    featured: false,
+    featured: true,
     bestseller: false,
-    badge: '',
+    badge: 'sale',
     stock: 999,
     sizes: [],
-    colors: []
+    colors: [],
+    features: [
+      'المستوى: 150',
+      'أسلحة مطورة: 25+',
+      'شخصيات: 10+',
+      'Battle Pass: مكتمل',
+      'تسليم فوري'
+    ],
+    note: 'تسليم الحساب خلال 24 ساعة'
   },
   {
-    name: 'إدارة حسابات السوشيال ميديا',
-    slug: 'social-media-management',
-    price: 0,
-    oldPrice: 0,
+    name: 'حساب Valorant - مستوى 50',
+    slug: 'valorant-level-50',
+    price: 50,
+    oldPrice: 70,
     categoryId: null,
-    images: ['https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400'],
-    description: 'إدارة احترافية لحسابات السوشيال ميديا',
+    images: ['https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800'],
+    description: 'حساب Valorant مستوى 50 مع سكنات نادرة',
     rating: 5,
     reviews: 0,
-    featured: false,
-    bestseller: false,
-    badge: '',
+    featured: true,
+    bestseller: true,
+    badge: 'best',
     stock: 999,
     sizes: [],
-    colors: []
-  },
-  {
-    name: 'كتابة محتوى احترافي',
-    slug: 'content-writing',
-    price: 0,
-    oldPrice: 0,
-    categoryId: null,
-    images: ['https://images.unsplash.com/photo-1455390582262-044cdead277a?w=400'],
-    description: 'كتابة محتوى احترافي لمتجرك',
-    rating: 5,
-    reviews: 0,
-    featured: false,
-    bestseller: false,
-    badge: '',
-    stock: 999,
-    sizes: [],
-    colors: []
-  },
-  {
-    name: 'صيانة شهرية بعد انتهاء الباقة',
-    slug: 'monthly-maintenance',
-    price: 0,
-    oldPrice: 0,
-    categoryId: null,
-    images: ['https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=400'],
-    description: 'صيانة شهرية مستمرة لمتجرك',
-    rating: 5,
-    reviews: 0,
-    featured: false,
-    bestseller: false,
-    badge: '',
-    stock: 999,
-    sizes: [],
-    colors: []
+    colors: [],
+    features: [
+      'المستوى: 50',
+      'سكنات أسلحة: 15+',
+      'عملاء: 8',
+      'Battle Pass: مكتمل',
+      'تسليم فوري'
+    ],
+    note: 'تسليم الحساب خلال 24 ساعة'
   }
 ];
 
@@ -342,52 +361,19 @@ async function seed() {
     const createdCategories = await Category.insertMany(categories);
     console.log(`✅ تم إضافة ${createdCategories.length} تصنيفات`);
 
-    // ربط الباقات بالتصنيفات
+    // ربط المنتجات بالتصنيفات
     const productsWithCategories = products.map((p, i) => ({
       ...p,
-      categoryId: createdCategories[i % 2]._id // أول 3 للمواقع، آخر 3 للمتاجر
+      categoryId: createdCategories[i % 4]._id
     }));
 
     await Product.insertMany(productsWithCategories);
-    console.log(`✅ تم إضافة ${productsWithCategories.length} باقة`);
-
-    // إضافة الخدمات الإضافية
-    const servicesWithCategories = additionalServices.map(s => ({
-      ...s,
-      categoryId: createdCategories[2]._id // تصنيف الخدمات الإضافية
-    }));
-
-    await Product.insertMany(servicesWithCategories);
-    console.log(`✅ تم إضافة ${servicesWithCategories.length} خدمة إضافية`);
-
-    // إضافة كود الخصم
-    try {
-      const existingCoupon = await Coupon.findOne({ code: 'STORIQ20' });
-      if (!existingCoupon) {
-        await Coupon.create({
-          code: 'STORIQ20',
-          type: 'percentage',
-          value: 20,
-          minOrder: 50,
-          maxDiscount: 50,
-          usageLimit: 1000,
-          usedCount: 0,
-          isActive: true,
-          expiryDate: new Date('2027-12-31')
-        });
-        console.log('✅ تم إضافة كود الخصم: STORIQ20');
-      } else {
-        console.log('⚠️  كود الخصم STORIQ20 موجود بالفعل');
-      }
-    } catch (error) {
-      console.log('⚠️  لم يتم إضافة كود الخصم:', error.message);
-    }
+    console.log(`✅ تم إضافة ${productsWithCategories.length} منتج`);
 
     console.log('\n🎉 تم تنفيذ الـ Seed بنجاح!');
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log(`📂 التصنيفات: ${createdCategories.length}`);
-    console.log(`🛍️  الباقات: ${productsWithCategories.length}`);
-    console.log(`⚙️  الخدمات الإضافية: ${servicesWithCategories.length}`);
+    console.log(`🎮 المنتجات: ${productsWithCategories.length}`);
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
     process.exit(0);
