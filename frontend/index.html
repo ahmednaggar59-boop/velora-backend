@@ -533,7 +533,7 @@ async function submitSellForm(e){
     </div>
   </div>`;
   document.getElementById('modal').classList.add('active');
-  try{await apiRequest('/sell-account',{method:'POST',body:JSON.stringify(data)})}catch(err){}
+  try{await apiRequest('/messages/sell',{method:'POST',body:JSON.stringify(data)})}catch(err){}
   e.target.reset();
 }
 
