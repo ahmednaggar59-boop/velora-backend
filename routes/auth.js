@@ -7,6 +7,7 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     
+    // ✅ 1. التحقق من الأدمن الثابت أولاً وإصدار توكن حقيقي
     if (email === 'admin@qorix.com' && password === 'qorixAdmin2026!') {
       const token = jwt.sign(
         { 
@@ -32,6 +33,7 @@ router.post('/login', async (req, res) => {
       });
     }
 
+    // 2. التحقق من المستخدمين العاديين في قاعدة البيانات
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(401).json({ success: false, message: 'بيانات الدخول غير صحيحة' });
