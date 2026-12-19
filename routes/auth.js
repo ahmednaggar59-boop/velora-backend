@@ -3,20 +3,15 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-// ===== 1. مسار تسجيل الدخول (Login Route) =====
+// ===== مسار تسجيل الدخول =====
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     
-    // ✅ التحقق من الأدمن الثابت أولاً وإصدار توكن حقيقي
+    // التحقق من الأدمن الثابت
     if (email === 'admin@qorix.com' && password === 'qorixAdmin2026!') {
       const token = jwt.sign(
-        { 
-          id: 'admin-hardcoded-id', 
-          role: 'admin', 
-          name: 'Qorix Admin',
-          email: 'admin@qorix.com' 
-        },
+        { id: 'admin-hardcoded-id', role: 'admin', name: 'Qorix Admin', email: 'admin@qorix.com' },
         process.env.JWT_SECRET || 'velora_super_secret_key_2026_change_in_production',
         { expiresIn: '30d' }
       );
@@ -25,25 +20,19 @@ router.post('/login', async (req, res) => {
         success: true,
         message: 'Login successful (Hardcoded Admin)',
         token,
-        user: {
-          _id: 'admin-hardcoded-id',
-          name: 'Qorix Admin',
-          email: 'admin@qorix.com',
-          role: 'admin'
-        }
+        user: { _id: 'admin-hardcoded-id', name: 'Qorix Admin', email: 'admin@qorix.com', role: 'admin' }
       });
     }
 
-    // التحقق من المستخدمين العاديين في قاعدة البيانات
+    // التحقق من المستخدمين العاديين
     const user = await User.findOne({ email });
     if (!user) {
-      return res.status(401).json({ success: false, message: 'بيانات الدخول غير صحيحة' });
+      return res.status(401).json({ success: false, message: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' });
     }
 
     const isMatch = user.comparePassword ? await user.comparePassword(password) : (password === user.password);
-    
     if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'بيانات الدخول غير صحيحة' });
+      return res.status(401).json({ success: false, message: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' });
     }
 
     const token = jwt.sign(
@@ -52,29 +41,24 @@ router.post('/login', async (req, res) => {
       { expiresIn: '30d' }
     );
 
-    res.json({
-      success: true,
-      token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role
-      }
-    });
+    res.json({ success: true, token, user: { _id: user._id, name: user.name, email: user.email, role: user.role } });
 
   } catch (error) {
     console.error('Login Error:', error);
-    res.status(500).json({ success: false, message: 'خطأ في السيرفر' });
+    // إرسال رسالة خطأ أكثر وضوحاً
+    res.status(500).json({ 
+      success: false, 
+      message: 'حدث خطأ أثناء معالجة الطلب، يرجى المحاولة مرة أخرى لاحقاً' 
+    });
   }
 });
 
-// ===== 2. مسار إنشاء حساب جديد (Register Route) - الحل لمشكلة 404 =====
+// ===== مسار إنشاء حساب جديد =====
 router.post('/register', async (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
     
-    // التحقق إن المستخدم مش موجود قبل كده
+    // التحقق من عدم وجود المستخدم مسبقاً
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ success: false, message: 'البريد الإلكتروني مسجل بالفعل' });
@@ -83,7 +67,7 @@ router.post('/register', async (req, res) => {
     // إنشاء مستخدم جديد
     const user = await User.create({ name, email, phone, password });
     
-    // إصدار توكن تلقائي بعد التسجيل عشان يدخل مباشرة
+    // إصدار توكن
     const token = jwt.sign(
       { id: user._id, role: user.role, name: user.name },
       process.env.JWT_SECRET,
@@ -94,17 +78,15 @@ router.post('/register', async (req, res) => {
       success: true,
       message: 'تم إنشاء الحساب بنجاح',
       token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role
-      }
+      user: { _id: user._id, name: user.name, email: user.email, role: user.role }
     });
 
   } catch (error) {
     console.error('Register Error:', error);
-    res.status(500).json({ success: false, message: 'خطأ في السيرفر أثناء إنشاء الحساب' });
+    res.status(500).json({ 
+      success: false, 
+      message: 'حدث خطأ أثناء إنشاء الحساب، يرجى المحاولة مرة أخرى' 
+    });
   }
 });
 
