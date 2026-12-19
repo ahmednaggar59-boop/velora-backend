@@ -1,100 +1,83 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
 
 const userSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'Name is required'],
-    trim: true,
-    minlength: [2, 'Name must be at least 2 characters'],
-    maxlength: [50, 'Name cannot exceed 50 characters']
+    required: [true, 'الاسم مطلوب'],
+    trim: true
   },
   email: {
     type: String,
-    required: [true, 'Email is required'],
+    required: [true, 'البريد الإلكتروني مطلوب'],
     unique: true,
     lowercase: true,
-    trim: true,
-    match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email']
-  },
-  password: {
-    type: String,
-    required: [true, 'Password is required'],
-    minlength: [6, 'Password must be at least 6 characters'],
-    select: false
+    trim: true
   },
   phone: {
     type: String,
-    required: [true, 'Phone is required'],
     trim: true
   },
-  address: { type: String, default: '' },
-  city: { type: String, default: '' },
+  password: {
+    type: String,
+    required: [true, 'كلمة المرور مطلوبة'],
+    minlength: 6
+  },
   role: {
     type: String,
-    enum: ['customer', 'admin'],
-    default: 'customer'
+    enum: ['user', 'admin'],
+    default: 'user'
   },
-  isActive: { type: Boolean, default: true },
-  isPhoneVerified: { type: Boolean, default: false },
-  resetPasswordToken: String,
-  resetPasswordExpire: Date,
-  otpCode: String,
-  otpExpire: Date,
-  createdAt: { type: Date, default: Date.now }
+  isActive: {
+    type: Boolean,
+    default: true
+  }
+}, {
+  timestamps: true,
+  // ✅ إخفاء تحذيرات الكلمات المحجوزة مثل isNew
+  suppressReservedKeysWarning: true 
 });
 
-// Hash password before saving
+// ===== تشفير الباسورد قبل الحفظ (للحسابات الجديدة) =====
 userSchema.pre('save', async function(next) {
+  // فقط شفر الباسورد إذا تم تعديله أو إذا كان جديداً
   if (!this.isModified('password')) return next();
-  const salt = await bcrypt.genSalt(12);
-  this.password = await bcrypt.hash(this.password, salt);
-  next();
+  
+  try {
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
-// Compare password method
+// ===== دالة مقارنة الباسورد (الإصدار الذكي الآمن) =====
 userSchema.methods.comparePassword = async function(candidatePassword) {
-  return await bcrypt.compare(candidatePassword, this.password);
-};
+  try {
+    // 1. لو الباسورد المخزن فاضي، ارجع false فوراً
+    if (!this.password) {
+      console.warn('⚠️ Password field is empty for user:', this.email);
+      return false;
+    }
 
-// Generate reset password token
-userSchema.methods.getResetPasswordToken = function() {
-  const resetToken = crypto.randomBytes(32).toString('hex');
-  this.resetPasswordToken = crypto.createHash('sha256').update(resetToken).digest('hex');
-  this.resetPasswordExpire = Date.now() + 10 * 60 * 1000;
-  return resetToken;
-};
+    // 2. الكشف الذكي: هل الباسورد مشفر بـ bcrypt؟
+    // توابع bcrypt المشفرة تبدأ دائماً بـ $2a$ أو $2b$
+    const isHashed = this.password.startsWith('$2a$') || this.password.startsWith('$2b$');
 
-// Generate OTP code (6 digits)
-userSchema.methods.generateOTP = function() {
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  this.otpCode = otp;
-  this.otpExpire = Date.now() + 10 * 60 * 1000; // 10 دقائق
-  return otp;
-};
+    if (!isHashed) {
+      // ✅ حالة الحسابات القديمة أو اليدوية (نص عادي)
+      console.log('🔓 Comparing plain-text password for:', this.email);
+      return candidatePassword === this.password;
+    }
 
-// Verify OTP
-userSchema.methods.verifyOTP = function(code) {
-  if (!this.otpCode || !this.otpExpire) return false;
-  if (Date.now() > this.otpExpire) return false;
-  if (this.otpCode !== code) return false;
-  this.otpCode = undefined;
-  this.otpExpire = undefined;
-  this.isPhoneVerified = true;
-  return true;
-};
-
-// Remove sensitive data from JSON output
-userSchema.methods.toJSON = function() {
-  const obj = this.toObject();
-  delete obj.password;
-  delete obj.resetPasswordToken;
-  delete obj.resetPasswordExpire;
-  delete obj.otpCode;
-  delete obj.otpExpire;
-  delete obj.__v;
-  return obj;
+    // ✅ حالة الحسابات الطبيعية (مشفر)
+    return await bcrypt.compare(candidatePassword, this.password);
+    
+  } catch (error) {
+    console.error('❌ Error in comparePassword method:', error.message);
+    return false;
+  }
 };
 
 module.exports = mongoose.model('User', userSchema);
