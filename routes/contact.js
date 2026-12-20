@@ -1,3 +1,4 @@
+
 const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
@@ -25,6 +26,7 @@ const SellSchema = new mongoose.Schema({
   sellerEmail: String,
   images: [String],
   status: { type: String, default: 'pending' },
+  updatedAt: Date,
   createdAt: { type: Date, default: Date.now }
 });
 
@@ -36,7 +38,7 @@ const { protect } = require('../middleware/auth');
 const { admin } = require('../middleware/admin');
 const isAdmin = [protect, admin];
 
-// ============ CONTACT FORM (قديم) ============
+// ============ CONTACT FORM ============
 router.post('/', async (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
@@ -105,41 +107,97 @@ router.post('/sell', (req,res,next)=>req.headers.authorization?protect(req,res,n
     if (!game || !level || !description || !price || !sellerName || !sellerPhone || !sellerEmail) {
       return res.status(400).json({ message: 'جميع الحقول مطلوبة' });
     }
+
     const reference='SELL-'+(/^[a-f0-9-]{36}$/i.test(attemptId || '')
       ? crypto.createHash('sha256').update('sell:'+attemptId+':'+(req.user?String(req.user._id):'guest')).digest('hex').slice(0,32)
       : crypto.randomBytes(16).toString('hex')).toUpperCase();
-    const reply=(r,code)=>res.status(code).json({success:true,requestId:r.reference,request:{reference:r.reference,status:r.status,createdAt:r.createdAt,game:r.game}});
+
+    const reply=(r,code)=>res.status(code).json({
+      success:true,
+      requestId:r.reference,
+      request:{
+        reference:r.reference,
+        status:r.status,
+        createdAt:r.createdAt,
+        game:r.game
+      }
+    });
+
     if(attemptId){
       const existing=await SellRequest.findOne({reference});
       if(existing)return reply(existing,200);
     }
+
     try {
-      const request=await SellRequest.create({reference,...(req.user?{user:req.user._id}:{}),game,level,description,price,sellerName,sellerPhone,sellerEmail,images:images||[]});
+      const request=await SellRequest.create({
+        reference,
+        ...(req.user?{user:req.user._id}:{}),
+        game,
+        level,
+        description,
+        price,
+        sellerName,
+        sellerPhone,
+        sellerEmail,
+        images:images||[]
+      });
+
       return reply(request,201);
+
     } catch(error) {
       if(error.code!==11000||!attemptId)throw error;
       const existing=await SellRequest.findOne({reference});
       if(!existing)throw error;
       return reply(existing,200);
     }
+
   } catch (e) {
     res.status(500).json({ message: e.message });
   }
 });
 
-// Customer tracking: never expose contact information or uploaded images.
+// جلب طلبات العميل المسجل
 router.get('/sell/my',protect,async(req,res,next)=>{
   try {
-    const requests=await SellRequest.find({user:req.user._id,reference:{$exists:true}}).select('reference status game createdAt -_id').sort({createdAt:-1});
-    res.set('Cache-Control','no-store').json({success:true,requests});
+    const requests=await SellRequest.find({
+      user:req.user._id,
+      reference:{$exists:true}
+    }).select('reference status game createdAt updatedAt -_id').sort({createdAt:-1});
+
+    res.set('Cache-Control','no-store').json({
+      success:true,
+      requests
+    });
+
   }catch(e){next(e)}
 });
+
+// تتبع الطلب بالرقم المرجعي
 router.get('/sell/track/:reference',async(req,res,next)=>{
   try{
-    if(!/^SELL-[A-F0-9]{32}$/.test(req.params.reference))return res.status(404).json({success:false,message:'الطلب غير موجود'});
-    const request=await SellRequest.findOne({reference:req.params.reference}).select('reference status createdAt -_id');
-    if(!request)return res.status(404).json({success:false,message:'الطلب غير موجود'});
-    res.set('Cache-Control','no-store').json({success:true,request});
+    if(!/^SELL-[A-F0-9]{32}$/.test(req.params.reference)){
+      return res.status(404).json({
+        success:false,
+        message:'الطلب غير موجود'
+      });
+    }
+
+    const request=await SellRequest.findOne({
+      reference:req.params.reference
+    }).select('reference status createdAt updatedAt -_id');
+
+    if(!request){
+      return res.status(404).json({
+        success:false,
+        message:'الطلب غير موجود'
+      });
+    }
+
+    res.set('Cache-Control','no-store').json({
+      success:true,
+      request
+    });
+
   }catch(e){next(e)}
 });
 
@@ -163,13 +221,44 @@ router.delete('/sell/:id', isAdmin, async (req, res) => {
   }
 });
 
+// ============ ORDER STATUS & ARCHIVE ============
+
 router.put('/sell/:id/status', isAdmin, async(req,res,next)=>{
   try {
     const {status}=req.body;
-    if(!['pending','approved','rejected'].includes(status)) return res.status(400).json({success:false,message:'حالة غير صالحة'});
-    const request=await SellRequest.findByIdAndUpdate(req.params.id,{status},{new:true,runValidators:true});
-    if(!request) return res.status(404).json({success:false,message:'الطلب غير موجود'});
-    res.json({success:true,request});
+
+    if(!['pending','approved','completed','rejected'].includes(status)){
+      return res.status(400).json({
+        success:false,
+        message:'حالة غير صالحة'
+      });
+    }
+
+    const request=await SellRequest.findByIdAndUpdate(
+      req.params.id,
+      {
+        status,
+        updatedAt:new Date()
+      },
+      {
+        new:true,
+        runValidators:true
+      }
+    );
+
+    if(!request){
+      return res.status(404).json({
+        success:false,
+        message:'الطلب غير موجود'
+      });
+    }
+
+    res.json({
+      success:true,
+      request
+    });
+
   }catch(e){next(e)}
 });
+
 module.exports = router;
