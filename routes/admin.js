@@ -5,32 +5,17 @@ const Order = require('../models/Order');
 const User = require('../models/User');
 const Product = require('../models/Product');
 
-// ===== Middleware للتحقق من الأدمن =====
-const adminOnly = async (req, res, next) => {
-  try {
-    const token = req.headers.authorization?.split(' ')[1];
-    if (!token) {
-      return res.status(401).json({ success: false, message: 'يجب تسجيل الدخول' });
-    }
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id);
-    if (!user || user.role !== 'admin') {
-      return res.status(403).json({ success: false, message: 'غير مصرح - أدمن فقط' });
-    }
-    req.user = user;
-    next();
-  } catch (error) {
-    res.status(401).json({ success: false, message: 'Token غير صالح' });
-  }
-};
-
+const { protect } = require('../middleware/auth');
+const { admin } = require('../middleware/admin');
+const adminOnly = [protect, admin];
+router.get('/me', adminOnly, (req,res)=>res.json({success:true,user:req.user}));
 // ===== إحصائيات لوحة التحكم =====
 router.get('/stats', adminOnly, async (req, res) => {
   try {
     const totalOrders = await Order.countDocuments();
     const pendingOrders = await Order.countDocuments({ status: 'pending' });
     const processingOrders = await Order.countDocuments({ status: 'processing' });
-    const deliveredOrders = await Order.countDocuments({ status: 'delivered' });
+    const deliveredOrders = await Order.countDocuments({ status: 'completed' });
     const totalRevenue = await Order.aggregate([
       { $match: { status: { $ne: 'cancelled' } } },
       { $group: { _id: null, total: { $sum: '$total' } } }
@@ -92,11 +77,11 @@ router.get('/orders/:id', adminOnly, async (req, res) => {
 router.put('/orders/:id/status', adminOnly, async (req, res) => {
   try {
     const { status } = req.body;
-    const validStatuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+    const validStatuses = ['pending', 'processing', 'completed', 'cancelled'];
     if (!validStatuses.includes(status)) {
       return res.status(400).json({ success: false, message: 'حالة غير صالحة' });
     }
-    const order = await Order.findByIdAndUpdate(req.params.id, { status }, { new: true });
+    const order = await Order.findByIdAndUpdate(req.params.id, { status }, { new: true, runValidators:true });
     if (!order) {
       return res.status(404).json({ success: false, message: 'الطلب غير موجود' });
     }

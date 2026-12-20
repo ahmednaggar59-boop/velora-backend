@@ -6,6 +6,8 @@ const fs = require('fs');
 require('dotenv').config();
 
 const app = express();
+// Render runs behind a reverse proxy.
+if(process.env.RENDER)app.set('trust proxy',1);
 
 // ==========================================
 // 1. إعدادات الأمان والأداء (CORS & Body Parser)
@@ -18,6 +20,7 @@ app.use(cors({
 }));
 
 // دعم ملفات JSON كبيرة (للصور المرفوعة كـ Base64)
+app.use('/api/payments/webhook',express.raw({type:'application/json'}));
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -26,8 +29,8 @@ app.use(express.urlencoded({ extended: true }));
 // ==========================================
 const MONGODB_URI = process.env.MONGODB_URI;
 
-if (!MONGODB_URI) {
-  console.error('❌ FATAL: MONGODB_URI is missing in environment variables!');
+if (!process.env.JWT_SECRET || !MONGODB_URI) {
+  console.error('❌ FATAL: MONGODB_URI or JWT_SECRET is missing in environment variables!');
   process.exit(1);
 }
 
@@ -84,7 +87,7 @@ loadRoute('upload.js', '/api/upload');
 loadRoute('users.js', '/api/users');
 
 // ✅ تحميل مسار بيع الحسابات (لو موجود)
-loadRoute('sell-account.js', '/api/sell-account');
+// Sell requests are mounted under /api/contact/sell.
 
 // ==========================================
 // 4. نقطة فحص الصحة (Health Check)

@@ -30,18 +30,9 @@ const Message = mongoose.models.Message || mongoose.model('Message', MessageSche
 const SellRequest = mongoose.models.SellRequest || mongoose.model('SellRequest', SellSchema);
 
 // ============ ADMIN CHECK ============
-function isAdmin(req, res, next) {
-  const token = req.headers.authorization?.replace('Bearer ', '');
-  if (!token) return res.status(401).json({ message: 'غير مصرح' });
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    if (decoded.role !== 'admin') return res.status(403).json({ message: 'غير مصرح' });
-    req.user = decoded;
-    next();
-  } catch (e) {
-    res.status(401).json({ message: 'غير مصرح' });
-  }
-}
+const { protect } = require('../middleware/auth');
+const { admin } = require('../middleware/admin');
+const isAdmin = [protect, admin];
 
 // ============ CONTACT FORM (قديم) ============
 router.post('/', async (req, res) => {
@@ -139,4 +130,13 @@ router.delete('/sell/:id', isAdmin, async (req, res) => {
   }
 });
 
+router.put('/sell/:id/status', isAdmin, async(req,res,next)=>{
+  try {
+    const {status}=req.body;
+    if(!['pending','approved','rejected'].includes(status)) return res.status(400).json({success:false,message:'حالة غير صالحة'});
+    const request=await SellRequest.findByIdAndUpdate(req.params.id,{status},{new:true,runValidators:true});
+    if(!request) return res.status(404).json({success:false,message:'الطلب غير موجود'});
+    res.json({success:true,request});
+  }catch(e){next(e)}
+});
 module.exports = router;

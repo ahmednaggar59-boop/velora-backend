@@ -32,16 +32,10 @@ async function seed() {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('✅ تم الاتصال بقاعدة البيانات');
-    await User.deleteMany({});
-    await Category.deleteMany({});
-    await Product.deleteMany({});
-    await Coupon.deleteMany({});
-    console.log('🗑️  تم مسح البيانات القديمة');
-
-    const hashed = await bcrypt.hash('qorixAdmin2026!', 10);
-    await User.create({ name:'Qorix Admin', email:'admin@qorix.com', phone:'962797140742', password:hashed, role:'admin' });
-    console.log('✅ تم إنشاء الأدمن: admin@qorix.com / qorixAdmin2026!');
-
+    if(await User.exists({})||await Category.exists({})||await Product.exists({})||await Coupon.exists({})) throw new Error('Seed only works on an empty database. Use npm run admin:setup for an existing store.');
+    const password=process.env.ADMIN_PASSWORD;
+    if(!password||password.length<12||!process.env.ADMIN_EMAIL) throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters)');
+    await User.create({name:'Qorix Admin',email:process.env.ADMIN_EMAIL,password,role:'admin'});
     const cats = await Category.insertMany(categories);
     console.log(`✅ تم إضافة ${cats.length} تصنيفات`);
 

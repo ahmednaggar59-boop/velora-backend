@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const rateLimit=require('express-rate-limit');
+const loginLimit=rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:true,legacyHeaders:false,message:{success:false,message:'محاولات كثيرة. حاول لاحقاً'}});
 
 // التأكد من وجود مفتاح التشفير
 const getJwtSecret = () => {
@@ -33,7 +35,7 @@ const publicUser = (user) => ({
 });
 
 // ===== تسجيل الدخول =====
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimit, async (req, res) => {
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
     const password = String(req.body.password || '');
@@ -45,7 +47,7 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select('+password');
 
     if (!user) {
       return res.status(401).json({
@@ -119,7 +121,7 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email }).select('+password');
 
     if (existingUser) {
       return res.status(409).json({
@@ -163,4 +165,13 @@ router.post('/register', async (req, res) => {
   }
 });
 
+const {protect}=require('../middleware/auth');
+router.get('/profile',protect,(req,res)=>res.json({success:true,user:req.user}));
+router.put('/profile',protect,async(req,res,next)=>{
+ try {
+   const fields=Object.fromEntries(Object.entries(req.body).filter(([k])=>['name','email','phone'].includes(k)));
+   const user=await User.findByIdAndUpdate(req.user._id,fields,{new:true,runValidators:true});
+   res.json({success:true,user});
+ }catch(e){next(e)}
+});
 module.exports = router;

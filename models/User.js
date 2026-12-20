@@ -21,7 +21,8 @@ const userSchema = new mongoose.Schema({
   password: {
     type: String,
     required: [true, 'كلمة المرور مطلوبة'],
-    minlength: 6
+    minlength: 6,
+    select: false
   },
   role: {
     type: String,
@@ -65,11 +66,7 @@ userSchema.methods.comparePassword = async function(candidatePassword) {
     // توابع bcrypt المشفرة تبدأ دائماً بـ $2a$ أو $2b$
     const isHashed = this.password.startsWith('$2a$') || this.password.startsWith('$2b$');
 
-    if (!isHashed) {
-      // ✅ حالة الحسابات القديمة أو اليدوية (نص عادي)
-      console.log('🔓 Comparing plain-text password for:', this.email);
-      return candidatePassword === this.password;
-    }
+    if (!isHashed) return false; // Reset legacy plaintext passwords securely.
 
     // ✅ حالة الحسابات الطبيعية (مشفر)
     return await bcrypt.compare(candidatePassword, this.password);
@@ -80,4 +77,5 @@ userSchema.methods.comparePassword = async function(candidatePassword) {
   }
 };
 
+userSchema.set('toJSON',{transform(doc,ret){delete ret.password;return ret;}});
 module.exports = mongoose.model('User', userSchema);

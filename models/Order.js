@@ -53,6 +53,6 @@ const orderSchema = new mongoose.Schema({
 });
 
 // فهرسة رقم الطلب لتسريع البحث والتتبع
-orderSchema.index({ orderId: 1 });
+// The unique orderId field already defines this index.
 
 module.exports = mongoose.model('Order', orderSchema);

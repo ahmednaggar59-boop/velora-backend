@@ -2,10 +2,14 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/User');  // ← ✅ الصح
 
+const {protect}=require('../middleware/auth');
+const {admin}=require('../middleware/admin');
+router.use(protect,admin);
+
 // ============ GET ALL USERS (Admin only) ============
 router.get('/', async (req, res) => {
   try {
-    const users = await User.find().sort({ createdAt: -1 });
+    const users = await User.find().select('-password').sort({ createdAt: -1 });
     res.json({ success: true, users });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -15,7 +19,7 @@ router.get('/', async (req, res) => {
 // ============ GET SINGLE USER ============
 router.get('/:id', async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
+    const user = await User.findById(req.params.id).select('-password');
     if (!user) {
       return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
     }
@@ -28,7 +32,7 @@ router.get('/:id', async (req, res) => {
 // ============ UPDATE USER ============
 router.put('/:id', async (req, res) => {
   try {
-    const user = await User.findByIdAndUpdate(req.params.id, req.body, {
+    const user = await User.findByIdAndUpdate(req.params.id, Object.fromEntries(Object.entries(req.body).filter(([k])=>['name','email','phone','role','isActive'].includes(k))), {
       new: true,
       runValidators: true
     });
@@ -57,7 +61,7 @@ router.delete('/:id', async (req, res) => {
 // ============ TOGGLE USER ACTIVE STATUS ============
 router.patch('/:id/toggle', async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
+    const user = await User.findById(req.params.id).select('-password');
     if (!user) {
       return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
     }

@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
+const {protect}=require('../middleware/auth');
+const {admin}=require('../middleware/admin');
+const crypto=require('crypto');
+const Product=require('../models/Product');
 const Order = require('../models/Order');
 const User = require('../models/User');
 const { sendEmail } = require('../utils/email');
@@ -43,25 +47,26 @@ router.post('/', optionalAuth, async (req, res) => {
     }
 
     // توليد رقم طلب فريد
-    const orderNumber = 'QX-' + Date.now().toString().slice(-6);
+    const orderNumber = 'QX-' + crypto.randomBytes(10).toString('hex').toUpperCase();
 
-    // إنشاء الطلب
-    const newOrder = await Order.create({
-      user: req.user ? req.user._id : null, // ربط بالمستخدم لو مسجل
-      orderId: orderNumber,
-      items: items.map(item => ({
-        productId: item.id,
-        name: item.name,
-        price: item.price,
-        qty: item.qty,
-        image: item.img
-      })),
+    // Use catalog prices, never trust browser totals.
+    const normalized=[];
+    for(const item of items){
+      const id=item.productId||item.id, qty=Number(item.quantity??item.qty??1);
+      if(!/^[a-f0-9]{24}$/i.test(id||'')||!Number.isSafeInteger(qty)||qty<1||qty>999) return res.status(400).json({success:false,message:'منتج أو كمية غير صالحة'});
+      const product=await Product.findById(id);
+      if(!product||product.stock<qty) return res.status(400).json({success:false,message:'المنتج غير متاح'});
+      normalized.push({productId:id,name:product.name,price:product.price,qty,image:product.images[0]||''});
+    }
+    const calculatedTotal=Math.round(normalized.reduce((sum,item)=>sum+item.price*item.qty,0)*100)/100;
+    const newOrder=await Order.create({
+      user:req.user?req.user._id:null, orderId:orderNumber, items:normalized,
       customer: {
         name: customer.name.trim(),
         phone: customer.phone.trim(),
         email: customer.email?.trim() || ''
       },
-      total: parseFloat(total) || 0,
+      total: calculatedTotal,
       notes: notes?.trim() || '',
       couponCode: couponCode || null,
       status: 'pending',
@@ -82,7 +87,7 @@ router.post('/', optionalAuth, async (req, res) => {
               <p>مرحباً ${customer.name}، تم استلام طلبك بنجاح.</p>
               <div style="background: #141414; padding: 15px; border-radius: 8px; margin: 20px 0;">
                 <p><strong>رقم الطلب:</strong> ${orderNumber}</p>
-                <p><strong>الإجمالي:</strong> $${total}</p>
+                <p><strong>الإجمالي:</strong> $${calculatedTotal}</p>
                 <p><strong>الحالة:</strong> قيد المراجعة</p>
               </div>
               <p style="text-align: center; color: #888;">سيقوم فريقنا بالتواصل معك قريباً عبر الواتساب.</p>
@@ -103,7 +108,7 @@ router.post('/', optionalAuth, async (req, res) => {
             <h3 style="color: #c9a961;">طلب شراء جديد!</h3>
             <p><strong>العميل:</strong> ${customer.name}</p>
             <p><strong>الهاتف:</strong> ${customer.phone}</p>
-            <p><strong>الإجمالي:</strong> $${total}</p>
+            <p><strong>الإجمالي:</strong> $${calculatedTotal}</p>
             ${notes ? `<p><strong>ملاحظات:</strong> ${notes}</p>` : ''}
           </div>
         `
@@ -113,7 +118,7 @@ router.post('/', optionalAuth, async (req, res) => {
     res.status(201).json({ 
       success: true, 
       message: 'تم استلام طلبك بنجاح', 
-      orderId: orderNumber 
+      orderId: orderNumber, order: {orderId:orderNumber, status:newOrder.status}
     });
 
   } catch (error) {
@@ -125,7 +130,7 @@ router.post('/', optionalAuth, async (req, res) => {
 // ==========================================
 // 2. جلب جميع الطلبات (للأدمن فقط)
 // ==========================================
-router.get('/admin/orders', async (req, res) => {
+router.get('/admin/orders', protect, admin, async (req, res) => {
   try {
     const orders = await Order.find({ type: 'purchase' })
       .sort({ createdAt: -1 })
@@ -141,7 +146,7 @@ router.get('/admin/orders', async (req, res) => {
 // ==========================================
 // 3. تحديث حالة الطلب (للأدمن)
 // ==========================================
-router.put('/admin/orders/:id/status', async (req, res) => {
+router.put('/admin/orders/:id/status', protect, admin, async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
@@ -165,7 +170,7 @@ router.put('/admin/orders/:id/status', async (req, res) => {
 // ==========================================
 // 4. حذف طلب (للأدمن)
 // ==========================================
-router.delete('/admin/orders/:id', async (req, res) => {
+router.delete('/admin/orders/:id', protect, admin, async (req, res) => {
   try {
     const deleted = await Order.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ success: false, message: 'غير موجود' });
@@ -176,4 +181,23 @@ router.delete('/admin/orders/:id', async (req, res) => {
   }
 });
 
-module.exports = router;
+router.get('/my',protect,async(req,res,next)=>{
+ try{res.json({success:true,orders:await Order.find({user:req.user._id}).sort({createdAt:-1})});}catch(e){next(e)}
+});
+router.get('/track/:orderId',async(req,res,next)=>{
+ try{
+  const order=await Order.findOne({orderId:req.params.orderId}).select('orderId status createdAt updatedAt');
+  if(!order)return res.status(404).json({success:false,message:'الطلب غير موجود'});
+  res.json({success:true,order});
+ }catch(e){next(e)}
+});
+router.get('/:orderId',optionalAuth,async(req,res,next)=>{
+ try{
+  const lookup=req.params.orderId;
+  const order=await Order.findOne(/^[a-f0-9]{24}$/i.test(lookup)?{$or:[{orderId:lookup},{_id:lookup}]}:{orderId:lookup});
+  if(!order)return res.status(404).json({success:false,message:'الطلب غير موجود'});
+  if(req.user && (req.user.role==='admin'||String(order.user)===String(req.user._id))) return res.json({success:true,order});
+  res.json({success:true,order:{orderId:order.orderId,status:order.status,createdAt:order.createdAt,items:[],total:undefined}});
+ }catch(e){next(e)}
+});
+module.exports=router;

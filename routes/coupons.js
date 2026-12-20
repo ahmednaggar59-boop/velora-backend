@@ -1,9 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const Coupon = require('../models/Coupon');
+const {protect}=require('../middleware/auth');
+const {admin}=require('../middleware/admin');
 
 // ============ GET ALL COUPONS ============
-router.get('/', async (req, res) => {
+router.get('/', protect, admin, async (req, res) => {
   try {
     const coupons = await Coupon.find().sort({ createdAt: -1 });
     res.json({ success: true, coupons });
@@ -13,7 +15,7 @@ router.get('/', async (req, res) => {
 });
 
 // ============ GET SINGLE COUPON ============
-router.get('/:id', async (req, res) => {
+router.get('/:id', protect, admin, async (req, res) => {
   try {
     const coupon = await Coupon.findById(req.params.id);
     if (!coupon) {
@@ -26,10 +28,11 @@ router.get('/:id', async (req, res) => {
 });
 
 // ============ CREATE COUPON ============
-router.post('/', async (req, res) => {
+router.post('/', protect, admin, async (req, res) => {
   try {
     const { code, type, value, minOrder, maxUses, active } = req.body;
 
+    if(typeof code!=='string'||!code.trim()||!['percentage','fixed'].includes(type)||!Number.isFinite(value)||value<=0||(type==='percentage'&&value>100))return res.status(400).json({success:false,message:'بيانات الكوبون غير صالحة'});
     const existing = await Coupon.findOne({ code: code.toUpperCase() });
     if (existing) {
       return res.status(400).json({ success: false, message: 'هذا الكود مستخدم بالفعل' });
@@ -39,10 +42,10 @@ router.post('/', async (req, res) => {
       code: code.toUpperCase(),
       type,
       value,
-      minOrder: minOrder || 0,
-      maxUses: maxUses || null,
-      active: active !== false,
-      uses: 0
+      minOrderAmount: minOrder || 0,
+      usageLimit: maxUses || 0,
+      isActive: active !== false,
+      usedCount: 0
     });
 
     res.status(201).json({ success: true, coupon });
@@ -52,7 +55,7 @@ router.post('/', async (req, res) => {
 });
 
 // ============ UPDATE COUPON ============
-router.put('/:id', async (req, res) => {
+router.put('/:id', protect, admin, async (req, res) => {
   try {
     const coupon = await Coupon.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!coupon) {
@@ -65,7 +68,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // ============ DELETE COUPON ============
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', protect, admin, async (req, res) => {
   try {
     const coupon = await Coupon.findByIdAndDelete(req.params.id);
     if (!coupon) {
@@ -81,38 +84,38 @@ router.delete('/:id', async (req, res) => {
 router.post('/validate', async (req, res) => {
   try {
     const { code, orderTotal } = req.body;
+    if(typeof code!=='string'||!Number.isFinite(orderTotal)||orderTotal<0)return res.status(400).json({success:false,message:'Invalid coupon or total'});
 
     const coupon = await Coupon.findOne({
       code: code.toUpperCase(),
-      active: true
+      isActive: true
     });
 
     if (!coupon) {
       return res.status(404).json({ success: false, message: 'كود الخصم غير صالح' });
     }
 
-    if (coupon.maxUses && coupon.uses >= coupon.maxUses) {
+    if (!coupon.isValid()) {
       return res.status(400).json({ success: false, message: 'تم استخدام هذا الكود بالحد الأقصى' });
     }
 
-    if (coupon.minOrder && orderTotal < coupon.minOrder) {
+    if (coupon.minOrderAmount && orderTotal < coupon.minOrderAmount) {
       return res.status(400).json({
         success: false,
-        message: `الحد الأدنى للطلب ${coupon.minOrder} ج.م`
+        message: `الحد الأدنى للطلب ${coupon.minOrderAmount} ج.م`
       });
     }
 
     let discount = 0;
     if (coupon.type === 'percentage') {
-      discount = (orderTotal * coupon.value) / 100;
+      discount = (orderTotal * (coupon.value??coupon.discount)) / 100;
     } else {
-      discount = coupon.value;
+      discount = (coupon.value??coupon.discount);
     }
 
     discount = Math.min(discount, orderTotal);
 
-    coupon.uses = (coupon.uses || 0) + 1;
-    await coupon.save();
+    // Validation is a preview; do not consume usage here.
 
     res.json({
       success: true,

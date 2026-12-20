@@ -109,7 +109,7 @@ exports.createProduct = async (req, res, next) => {
     const { name, description, price, categoryId, images, stock } = req.body;
 
     // التحقق من الحقول المطلوبة
-    if (!name || !description || !price || !categoryId || !images || stock === undefined) {
+    if (!name || !description || price === undefined || !categoryId || !images || stock === undefined) {
       return res.status(400).json({
         success: false,
         message: 'Please provide all required fields'

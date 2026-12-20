@@ -10,10 +10,12 @@ const couponSchema = new mongoose.Schema({
   },
   discount: {
     type: Number,
-    required: [true, 'Discount is required'],
     min: [1, 'Discount must be at least 1%'],
-    max: [100, 'Discount cannot exceed 100%']
+    max: [100, 'Discount cannot exceed 100%'],
+    required: false
   },
+  type: {type:String,enum:['percentage','fixed'],default:'percentage'},
+  value: {type:Number,min:0},
   minOrderAmount: {
     type: Number,
     default: 0,
