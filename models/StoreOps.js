@@ -4,7 +4,7 @@ const model=(name,schema)=>mongoose.models[name]||mongoose.model(name,schema);
 const Settings=model('StoreSettings',new Schema({
  _id:{type:String,default:'main'},announcement:{type:String,default:'',maxlength:250},
  maintenance:{type:Boolean,default:false},holdHours:{type:Number,default:0,min:0,max:168},
- currencyAED:{type:Number,default:0,min:0},currencyEGP:{type:Number,default:0,min:0}
+ currencyAED:{type:Number,default:0,min:0},currencyJOD:{type:Number,default:0,min:0},currencySAR:{type:Number,default:0,min:0},currencyEGP:{type:Number,default:0,min:0}
 },{timestamps:true}));
 const Ticket=model('SupportTicket',new Schema({
  user:{type:Schema.Types.ObjectId,ref:'User',required:true,index:true},
