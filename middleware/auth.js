@@ -8,8 +8,8 @@ exports.protect = async (req, res, next) => {
   catch { return res.status(401).json({success:false,message:'جلسة غير صالحة'}); }
   if (!/^[a-f0-9]{24}$/i.test(decoded.id || '')) return res.status(401).json({success:false,message:'جلسة غير صالحة'});
   try {
-    const user = await User.findById(decoded.id).select('-password');
-    if (!user || user.isActive === false) return res.status(401).json({success:false,message:'الحساب غير متاح'});
+    const user = await User.findById(decoded.id).select('+tokenVersion -password');
+    if (!user || user.isActive === false || (decoded.ver||0)!==(user.tokenVersion||0) || (user.role==='admin' && (decoded.adminSession!==true||process.env.QORIX_ADMIN_EMAIL_OTP==='1'&&decoded.adminOtp!==true))) return res.status(401).json({success:false,message:'الحساب غير متاح'});
     req.user = user;
     next();
   } catch(error) { next(error); }

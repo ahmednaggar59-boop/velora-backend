@@ -35,6 +35,12 @@ const orderSchema = new mongoose.Schema({
   total: { type: Number, required: true },
   notes: { type: String, default: '' },
   couponCode: { type: String, default: null },
+  subtotal: Number,
+  discount: {type:Number,min:0},
+  holdExpiresAt: Date,
+  cancellationReason: String,
+  adminNote: {type:String,select:false,maxlength:1500},
+  refundRecorded: {type:Number,min:0,select:false},
   
   // Inventory is intentionally absent on historical orders.
   inventoryState: { type: String, enum: ['reserved','sold','released'] },
@@ -63,5 +69,7 @@ const orderSchema = new mongoose.Schema({
 
 // فهرسة رقم الطلب لتسريع البحث والتتبع
 // The unique orderId field already defines this index.
+orderSchema.index({status:1,holdExpiresAt:1});
+orderSchema.index({user:1,createdAt:-1});
 
 module.exports = mongoose.model('Order', orderSchema);

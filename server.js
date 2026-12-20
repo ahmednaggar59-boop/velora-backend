@@ -27,6 +27,15 @@ app.use(['/api/auth/login','/api/auth/register'],authLimiter);
 app.use(['/api/orders','/api/contact/sell'],(req,res,next)=>req.method==='POST'?orderLimiter(req,res,next):next());
 app.use(['/api/orders/track','/api/contact/sell/track'],readLimiter);
 app.use('/api',(req,res,next)=>{if(req.path.startsWith('/admin')||req.headers.authorization)res.set('Cache-Control','no-store');next()});
+app.use('/api/store',limiter(100,60*1000));
+app.use(['/api/auth/forgot','/api/auth/reset'],limiter(8,15*60*1000));
+app.use('/api',(req,res,next)=>{
+ if(['POST','PUT','DELETE','PATCH'].includes(req.method))res.on('finish',()=>{
+  if(req.user?.role==='admin'&&res.statusCode>=200&&res.statusCode<300){
+   require('./models/StoreOps').Audit.create({actor:req.user._id,method:req.method,path:req.path,status:res.statusCode}).catch(e=>console.error('Audit write failed:',e.message));
+  }
+ });next();
+});
 
 // دعم ملفات JSON كبيرة (للصور المرفوعة كـ Base64)
 app.use('/api/payments/webhook',express.raw({type:'application/json'}));
@@ -44,7 +53,7 @@ if (!process.env.JWT_SECRET || !MONGODB_URI) {
 }
 
 mongoose.connect(MONGODB_URI)
-  .then(() => console.log('✅ MongoDB Connected Successfully'))
+  .then(() => {console.log('✅ MongoDB Connected Successfully');const {expirePending}=require('./utils/orderInventory');let running=false;setInterval(async()=>{if(running)return;running=true;try{await expirePending()}catch(e){console.error('Expiry check failed:',e.message)}finally{running=false}},60000).unref();})
   .catch(err => {
     console.error('❌ MongoDB Connection Failed:', err.message);
     process.exit(1);
@@ -56,6 +65,7 @@ mongoose.connect(MONGODB_URI)
 const routesDir = path.join(__dirname, 'routes');
 
 // دالة مساعدة لتحميل الروتس وتجنب تعطل السيرفر لو ملف ناقص
+const routeErrors=[];
 const loadRoute = (routePath, apiPrefix) => {
   try {
     const fullPath = path.join(routesDir, routePath);
@@ -63,15 +73,16 @@ const loadRoute = (routePath, apiPrefix) => {
       app.use(apiPrefix, require(fullPath));
       console.log(`🔗 Loaded Route: ${apiPrefix}`);
     } else {
-      console.warn(`⚠️  Missing Route File: ${routePath} - Skipping...`);
+      routeErrors.push(routePath);console.warn(`⚠️  Missing Route File: ${routePath} - Skipping...`);
     }
   } catch (error) {
-    console.error(`❌ Error loading route ${routePath}:`, error.message);
+    routeErrors.push(routePath);console.error(`❌ Error loading route ${routePath}:`, error.message);
   }
 };
 
 // تحميل جميع مسارات المشروع
 loadRoute('admin.js', '/api/admin');
+loadRoute('storeOps.js','/api/store');
 loadRoute('auth.js', '/api/auth');
 loadRoute('categories.js', '/api/categories');
 loadRoute('contact.js', '/api/contact');
@@ -102,9 +113,9 @@ loadRoute('users.js', '/api/users');
 // 4. نقطة فحص الصحة (Health Check)
 // ==========================================
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ 
-    success: true, 
-    message: 'Qorix API is running smoothly', 
+  res.status(mongoose.connection.readyState===1&&!routeErrors.length?200:503).json({ 
+    success: mongoose.connection.readyState===1&&!routeErrors.length, 
+    message: mongoose.connection.readyState===1&&!routeErrors.length?'Qorix API running':'Database or routes unavailable', 
     timestamp: new Date().toISOString(),
     uptime: process.uptime()
   });

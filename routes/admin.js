@@ -55,7 +55,7 @@ router.get('/orders', adminOnly, async (req, res) => {
         { 'customer.email': { $regex: search, $options: 'i' } }
       ];
     }
-    const orders = await Order.find(filter).sort({ createdAt: -1 });
+    const orders = await Order.find(filter).select('+refundRecorded').sort({ createdAt: -1 });
     res.json({ success: true, orders });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -108,7 +108,7 @@ router.put('/orders/:id/accounting',adminOnly,async(req,res,next)=>{
  try{
   const {received,cost,fees}=req.body;
   if(![received,cost,fees].every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1e12&&Math.abs(v*100-Math.round(v*100))<0.02))return res.status(400).json({success:false,message:'أدخل قيماً مالية صحيحة بالدولار.'});
-  const order=await Order.findOneAndUpdate({_id:req.params.id,status:'completed'},{$set:{accounting:{received,cost,fees,recordedAt:new Date()}}},{new:true,runValidators:true});
+  const order=await Order.findOneAndUpdate({_id:req.params.id,status:'completed',$or:[{refundRecorded:{$exists:false}},{refundRecorded:{$lte:received}}]},{$set:{accounting:{received,cost,fees,recordedAt:new Date()}}},{new:true,runValidators:true});
   if(!order)return res.status(409).json({success:false,message:'سجّل الحسابات للطلبات المسلّمة فقط.'});
   res.json({success:true,order});
  }catch(e){next(e)}

@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
 const crypto = require('crypto');
+const {Settings}=require('../models/StoreOps');
 
 // ============ MODELS ============
 const MessageSchema = new mongoose.Schema({
@@ -100,7 +101,7 @@ router.delete('/messages/:id', isAdmin, async (req, res) => {
 // ============ SELL ACCOUNTS ============
 
 // إرسال طلب بيع
-router.post('/sell', (req,res,next)=>req.headers.authorization?protect(req,res,next):next(), async (req, res) => {
+router.post('/sell',(req,res,next)=>Settings.findById('main').then(s=>s?.maintenance?res.status(503).json({success:false,message:'المتجر في الصيانة حالياً'}):next()).catch(next), (req,res,next)=>req.headers.authorization?protect(req,res,next):next(), async (req, res) => {
   try {
     const { game, level, description, price, sellerName, sellerPhone, sellerEmail, images, attemptId } = req.body;
     if (![game,level,description,sellerName,sellerPhone,sellerEmail].every(v=>typeof v==='string'&&v.trim()&&v.length<=2500)||!Number.isFinite(Number(price))||Number(price)<1||Number(price)>1e12|| (images!==undefined&&(!Array.isArray(images)||images.length>5||images.some(v=>typeof v!=='string'||!/^data:image\/(jpeg|png|webp|gif);base64,/.test(v))||images.reduce((n,v)=>n+v.length,0)>8*1024*1024))) {

@@ -24,8 +24,8 @@ const optionalAuth = async (req, res, next) => {
     
     if (token) {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const user = await User.findById(decoded.id);
-      if (user && user.isActive) req.user = user;
+      const user = await User.findById(decoded.id).select('+tokenVersion');
+      if (user && user.isActive && (decoded.ver||0)===(user.tokenVersion||0) && (user.role!=='admin'||decoded.adminSession===true&&(process.env.QORIX_ADMIN_EMAIL_OTP!=='1'||decoded.adminOtp===true))) req.user = user;
     }
     next(); // دايماً بنكمل سواء فيه توكن ولا لا
   } catch (error) {

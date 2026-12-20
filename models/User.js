@@ -24,6 +24,12 @@ const userSchema = new mongoose.Schema({
     minlength: 6,
     select: false
   },
+  tokenVersion: {type:Number,default:0,select:false},
+  resetHash: {type:String,select:false},
+  resetUntil: {type:Date,select:false},
+  loginChallenge: {type:String,select:false},
+  loginHash: {type:String,select:false},
+  loginUntil: {type:Date,select:false},
   role: {
     type: String,
     enum: ['user', 'admin'],
@@ -77,5 +83,5 @@ userSchema.methods.comparePassword = async function(candidatePassword) {
   }
 };
 
-userSchema.set('toJSON',{transform(doc,ret){delete ret.password;return ret;}});
+userSchema.set('toJSON',{transform(doc,ret){for(const k of ['password','tokenVersion','resetHash','resetUntil','loginChallenge','loginHash','loginUntil'])delete ret[k];return ret;}});
 module.exports = mongoose.model('User', userSchema);
