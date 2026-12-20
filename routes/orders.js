@@ -34,9 +34,9 @@ const optionalAuth = async (req, res, next) => {
 // ==========================================
 // 1. إنشاء طلب جديد (يدعم الزوار والمسجلين)
 // ==========================================
-router.post('/', optionalAuth, async (req, res) => {
+router.post('/', (req,res,next)=>req.headers.authorization?protect(req,res,next):next(), async (req, res) => {
   try {
-    const { items, customer, total, notes, couponCode } = req.body;
+    const { items, customer, notes, couponCode, attemptId } = req.body;
 
     // التحقق من صحة البيانات
     if (!items || !Array.isArray(items) || items.length === 0) {
@@ -47,7 +47,13 @@ router.post('/', optionalAuth, async (req, res) => {
     }
 
     // توليد رقم طلب فريد
-    const orderNumber = 'QX-' + crypto.randomBytes(10).toString('hex').toUpperCase();
+    const orderNumber = 'QX-' + (/^[a-f0-9-]{36}$/i.test(attemptId || '')
+      ? crypto.createHash('sha256').update('purchase:'+attemptId+':'+(req.user?String(req.user._id):'guest')).digest('hex').slice(0,32)
+      : crypto.randomBytes(16).toString('hex')).toUpperCase();
+    if (attemptId) {
+      const existing = await Order.findOne({orderId:orderNumber});
+      if (existing) return res.json({success:true,orderId:existing.orderId,order:{orderId:existing.orderId,status:existing.status,total:existing.total,createdAt:existing.createdAt}});
+    }
 
     // Use catalog prices, never trust browser totals.
     const normalized=[];
@@ -59,7 +65,8 @@ router.post('/', optionalAuth, async (req, res) => {
       normalized.push({productId:id,name:product.name,price:product.price,qty,image:product.images[0]||''});
     }
     const calculatedTotal=Math.round(normalized.reduce((sum,item)=>sum+item.price*item.qty,0)*100)/100;
-    const newOrder=await Order.create({
+    let newOrder;
+    try { newOrder=await Order.create({
       user:req.user?req.user._id:null, orderId:orderNumber, items:normalized,
       customer: {
         name: customer.name.trim(),
@@ -71,7 +78,15 @@ router.post('/', optionalAuth, async (req, res) => {
       couponCode: couponCode || null,
       status: 'pending',
       type: 'purchase'
-    });
+    }); } catch (error) {
+      if (error.code !== 11000 || !attemptId) throw error;
+      const existing=await Order.findOne({orderId:orderNumber});
+      if (!existing) throw error;
+      return res.json({success:true,orderId:existing.orderId,order:{orderId:existing.orderId,status:existing.status,total:existing.total,createdAt:existing.createdAt}});
+    }
+    res.status(201).json({success:true,message:'تم استلام طلبك بنجاح',orderId:orderNumber,order:{orderId:orderNumber,status:newOrder.status,total:newOrder.total,createdAt:newOrder.createdAt}});
+    // Email delivery must never delay the customer's confirmation.
+    void (async()=>{
 
     console.log(`✅ New Order Created: ${orderNumber} by ${customer.name}`);
 
@@ -115,11 +130,7 @@ router.post('/', optionalAuth, async (req, res) => {
       });
     } catch (e) { console.log('Admin email error:', e.message); }
 
-    res.status(201).json({ 
-      success: true, 
-      message: 'تم استلام طلبك بنجاح', 
-      orderId: orderNumber, order: {orderId:orderNumber, status:newOrder.status}
-    });
+    })().catch(error=>console.error('Order notification failed:',error.message));
 
   } catch (error) {
     console.error('❌ Create Order Error:', error);
@@ -182,13 +193,13 @@ router.delete('/admin/orders/:id', protect, admin, async (req, res) => {
 });
 
 router.get('/my',protect,async(req,res,next)=>{
- try{res.json({success:true,orders:await Order.find({user:req.user._id}).sort({createdAt:-1})});}catch(e){next(e)}
+ try{res.set('Cache-Control','no-store').json({success:true,orders:await Order.find({user:req.user._id}).sort({createdAt:-1})});}catch(e){next(e)}
 });
 router.get('/track/:orderId',async(req,res,next)=>{
  try{
   const order=await Order.findOne({orderId:req.params.orderId}).select('orderId status createdAt updatedAt');
   if(!order)return res.status(404).json({success:false,message:'الطلب غير موجود'});
-  res.json({success:true,order});
+  res.set('Cache-Control','no-store').json({success:true,order});
  }catch(e){next(e)}
 });
 router.get('/:orderId',optionalAuth,async(req,res,next)=>{

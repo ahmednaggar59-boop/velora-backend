@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
-const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 
 // ============ MODELS ============
 const MessageSchema = new mongoose.Schema({
@@ -14,6 +14,8 @@ const MessageSchema = new mongoose.Schema({
 });
 
 const SellSchema = new mongoose.Schema({
+  reference: { type: String, unique: true, sparse: true },
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
   game: String,
   level: String,
   description: String,
@@ -97,17 +99,48 @@ router.delete('/messages/:id', isAdmin, async (req, res) => {
 // ============ SELL ACCOUNTS ============
 
 // إرسال طلب بيع
-router.post('/sell', async (req, res) => {
+router.post('/sell', (req,res,next)=>req.headers.authorization?protect(req,res,next):next(), async (req, res) => {
   try {
-    const { game, level, description, price, sellerName, sellerPhone, sellerEmail, images } = req.body;
+    const { game, level, description, price, sellerName, sellerPhone, sellerEmail, images, attemptId } = req.body;
     if (!game || !level || !description || !price || !sellerName || !sellerPhone || !sellerEmail) {
       return res.status(400).json({ message: 'جميع الحقول مطلوبة' });
     }
-    await SellRequest.create({ game, level, description, price, sellerName, sellerPhone, sellerEmail, images: images || [] });
-    res.status(201).json({ success: true, message: 'تم إرسال طلب البيع بنجاح' });
+    const reference='SELL-'+(/^[a-f0-9-]{36}$/i.test(attemptId || '')
+      ? crypto.createHash('sha256').update('sell:'+attemptId+':'+(req.user?String(req.user._id):'guest')).digest('hex').slice(0,32)
+      : crypto.randomBytes(16).toString('hex')).toUpperCase();
+    const reply=(r,code)=>res.status(code).json({success:true,requestId:r.reference,request:{reference:r.reference,status:r.status,createdAt:r.createdAt,game:r.game}});
+    if(attemptId){
+      const existing=await SellRequest.findOne({reference});
+      if(existing)return reply(existing,200);
+    }
+    try {
+      const request=await SellRequest.create({reference,...(req.user?{user:req.user._id}:{}),game,level,description,price,sellerName,sellerPhone,sellerEmail,images:images||[]});
+      return reply(request,201);
+    } catch(error) {
+      if(error.code!==11000||!attemptId)throw error;
+      const existing=await SellRequest.findOne({reference});
+      if(!existing)throw error;
+      return reply(existing,200);
+    }
   } catch (e) {
     res.status(500).json({ message: e.message });
   }
+});
+
+// Customer tracking: never expose contact information or uploaded images.
+router.get('/sell/my',protect,async(req,res,next)=>{
+  try {
+    const requests=await SellRequest.find({user:req.user._id,reference:{$exists:true}}).select('reference status game createdAt -_id').sort({createdAt:-1});
+    res.set('Cache-Control','no-store').json({success:true,requests});
+  }catch(e){next(e)}
+});
+router.get('/sell/track/:reference',async(req,res,next)=>{
+  try{
+    if(!/^SELL-[A-F0-9]{32}$/.test(req.params.reference))return res.status(404).json({success:false,message:'الطلب غير موجود'});
+    const request=await SellRequest.findOne({reference:req.params.reference}).select('reference status createdAt -_id');
+    if(!request)return res.status(404).json({success:false,message:'الطلب غير موجود'});
+    res.set('Cache-Control','no-store').json({success:true,request});
+  }catch(e){next(e)}
 });
 
 // جلب طلبات البيع (أدمن)
