@@ -36,6 +36,15 @@ const orderSchema = new mongoose.Schema({
   notes: { type: String, default: '' },
   couponCode: { type: String, default: null },
   
+  // Inventory is intentionally absent on historical orders.
+  inventoryState: { type: String, enum: ['reserved','sold','released'] },
+  accounting: {
+    received: { type: Number, min: 0, default: undefined },
+    cost: { type: Number, min: 0, default: undefined },
+    fees: { type: Number, min: 0, default: undefined },
+    recordedAt: Date
+  },
+
   // حالة الطلب ونوعه
   status: { 
     type: String, 

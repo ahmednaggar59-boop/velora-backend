@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const helmet=require('helmet');
+const {rateLimit}=require('express-rate-limit');
 require('dotenv').config();
 
 const app = express();
@@ -12,12 +14,19 @@ if(process.env.RENDER)app.set('trust proxy',1);
 // ==========================================
 // 1. إعدادات الأمان والأداء (CORS & Body Parser)
 // ==========================================
+const allowed=new Set(['https://qorix-dsx.pages.dev',...(process.env.QORIX_ALLOWED_ORIGINS||'').split(',').map(v=>v.trim()).filter(Boolean)]);
+app.use(helmet({contentSecurityPolicy:false,crossOriginResourcePolicy:false}));
 app.use(cors({
-  origin: '*', // مفتوح لكل الدومينات عشان المتجر الجديد يقدر يتصل
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'Accept']
+ origin(origin,cb){const dev=process.env.NODE_ENV!=='production'&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin||'');const preview=/^https:\/\/[a-z0-9-]+\.qorix-dsx\.pages\.dev$/.test(origin||'');cb(null,!origin||allowed.has(origin)||dev||preview)},
+ methods:['GET','POST','PUT','DELETE','PATCH','OPTIONS'],
+ allowedHeaders:['Content-Type','Authorization','Accept']
 }));
+const limiter=(max,windowMs)=>rateLimit({windowMs,limit:max,standardHeaders:'draft-7',legacyHeaders:false,skip:req=>req.method==='OPTIONS',message:{success:false,message:'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.'}});
+const authLimiter=limiter(30,10*60*1000),orderLimiter=limiter(25,10*60*1000),readLimiter=limiter(350,60*1000);
+app.use(['/api/auth/login','/api/auth/register'],authLimiter);
+app.use(['/api/orders','/api/contact/sell'],(req,res,next)=>req.method==='POST'?orderLimiter(req,res,next):next());
+app.use(['/api/orders/track','/api/contact/sell/track'],readLimiter);
+app.use('/api',(req,res,next)=>{if(req.path.startsWith('/admin')||req.headers.authorization)res.set('Cache-Control','no-store');next()});
 
 // دعم ملفات JSON كبيرة (للصور المرفوعة كـ Base64)
 app.use('/api/payments/webhook',express.raw({type:'application/json'}));
@@ -108,7 +117,7 @@ app.use((err, req, res, next) => {
   console.error('💥 Global Error:', err.stack);
   res.status(err.status || 500).json({ 
     success: false, 
-    message: err.message || 'Internal Server Error' 
+    message: err.status&&err.status<500?err.message:'تعذر إتمام العملية. حاول مرة أخرى.' 
   });
 });
 
@@ -125,5 +134,5 @@ const PORT = process.env.PORT || 10000;
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Qorix Server is LIVE on port ${PORT}`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'production'}`);
-  console.log(`🔒 CORS: Enabled for all origins`);
+  console.log(`🔒 CORS: Store origins and configured domains`);
 });

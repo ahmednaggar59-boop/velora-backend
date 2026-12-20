@@ -8,6 +8,8 @@ const Product=require('../models/Product');
 const Order = require('../models/Order');
 const User = require('../models/User');
 const { sendEmail } = require('../utils/email');
+const {createReservedOrder,updatePurchaseStatus}=require('../utils/orderInventory');
+const htmlEscape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ===== Middleware للتحقق من التوكن (اختياري) =====
 // بنخليه اختياري عشان نسمح للعملاء الغير مسجلين بعمل طلبات
@@ -42,7 +44,7 @@ router.post('/', (req,res,next)=>req.headers.authorization?protect(req,res,next)
     if (!items || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ success: false, message: 'السلة فارغة أو غير صالحة' });
     }
-    if (!customer || !customer.name || !customer.phone) {
+    if (!customer || typeof customer.name!=='string'||!customer.name.trim()||customer.name.length>120||typeof customer.phone!=='string'||!customer.phone.trim()||customer.phone.length>40||(customer.email!=null&&(typeof customer.email!=='string'||customer.email.length>200))||(notes!=null&&(typeof notes!=='string'||notes.length>2000))) {
       return res.status(400).json({ success: false, message: 'اسم العميل ورقم الهاتف مطلوبان' });
     }
 
@@ -55,40 +57,16 @@ router.post('/', (req,res,next)=>req.headers.authorization?protect(req,res,next)
       if (existing) return res.json({success:true,orderId:existing.orderId,order:{orderId:existing.orderId,status:existing.status,total:existing.total,createdAt:existing.createdAt}});
     }
 
-    // Use catalog prices, never trust browser totals.
-    const normalized=[];
-    for(const item of items){
-      const id=item.productId||item.id, qty=Number(item.quantity??item.qty??1);
-      if(!/^[a-f0-9]{24}$/i.test(id||'')||!Number.isSafeInteger(qty)||qty<1||qty>999) return res.status(400).json({success:false,message:'منتج أو كمية غير صالحة'});
-      const product=await Product.findById(id);
-      if(!product||product.stock<qty) return res.status(400).json({success:false,message:'المنتج غير متاح'});
-      normalized.push({productId:id,name:product.name,price:product.price,qty,image:product.images[0]||''});
-    }
-    const calculatedTotal=Math.round(normalized.reduce((sum,item)=>sum+item.price*item.qty,0)*100)/100;
-    let newOrder;
-    try { newOrder=await Order.create({
-      user:req.user?req.user._id:null, orderId:orderNumber, items:normalized,
-      customer: {
-        name: customer.name.trim(),
-        phone: customer.phone.trim(),
-        email: customer.email?.trim() || ''
-      },
-      total: calculatedTotal,
-      notes: notes?.trim() || '',
-      couponCode: couponCode || null,
-      status: 'pending',
-      type: 'purchase'
-    }); } catch (error) {
-      if (error.code !== 11000 || !attemptId) throw error;
-      const existing=await Order.findOne({orderId:orderNumber});
-      if (!existing) throw error;
-      return res.json({success:true,orderId:existing.orderId,order:{orderId:existing.orderId,status:existing.status,total:existing.total,createdAt:existing.createdAt}});
-    }
-    res.status(201).json({success:true,message:'تم استلام طلبك بنجاح',orderId:orderNumber,order:{orderId:orderNumber,status:newOrder.status,total:newOrder.total,createdAt:newOrder.createdAt}});
+    const {order:newOrder,existing}=await createReservedOrder({orderId:orderNumber,items,user:req.user?req.user._id:null,
+      customer:{name:customer.name.trim(),phone:customer.phone.trim(),email:customer.email?.trim()||''},
+      notes:notes?.trim()||'',couponCode:couponCode||null});
+    const calculatedTotal=newOrder.total;
+    res.status(existing?200:201).json({success:true,message:'تم استلام طلبك بنجاح',orderId:orderNumber,order:{orderId:orderNumber,status:newOrder.status,total:newOrder.total,createdAt:newOrder.createdAt}});
+    if(existing)return;
     // Email delivery must never delay the customer's confirmation.
     void (async()=>{
 
-    console.log(`✅ New Order Created: ${orderNumber} by ${customer.name}`);
+    console.log(`✅ New Order Created: ${orderNumber} by ${htmlEscape(customer.name)}`);
 
     // إرسال إيميل تأكيد للعميل (لو موجود إيميل)
     if (customer.email) {
@@ -99,7 +77,7 @@ router.post('/', (req,res,next)=>req.headers.authorization?protect(req,res,next)
           html: `
             <div style="font-family: 'Cairo', Arial; max-width: 600px; margin: auto; padding: 20px; background: #0a0a0a; color: #fff; border-radius: 12px;">
               <h2 style="color: #c9a961; text-align: center;">شكراً لطلبك من Qorix! 🎮</h2>
-              <p>مرحباً ${customer.name}، تم استلام طلبك بنجاح.</p>
+              <p>مرحباً ${htmlEscape(customer.name)}، تم استلام طلبك بنجاح.</p>
               <div style="background: #141414; padding: 15px; border-radius: 8px; margin: 20px 0;">
                 <p><strong>رقم الطلب:</strong> ${orderNumber}</p>
                 <p><strong>الإجمالي:</strong> $${calculatedTotal}</p>
@@ -121,10 +99,10 @@ router.post('/', (req,res,next)=>req.headers.authorization?protect(req,res,next)
         html: `
           <div style="font-family: 'Cairo', Arial; max-width: 600px; margin: auto; padding: 20px; background: #0a0a0a; color: #fff;">
             <h3 style="color: #c9a961;">طلب شراء جديد!</h3>
-            <p><strong>العميل:</strong> ${customer.name}</p>
-            <p><strong>الهاتف:</strong> ${customer.phone}</p>
+            <p><strong>العميل:</strong> ${htmlEscape(customer.name)}</p>
+            <p><strong>الهاتف:</strong> ${htmlEscape(customer.phone)}</p>
             <p><strong>الإجمالي:</strong> $${calculatedTotal}</p>
-            ${notes ? `<p><strong>ملاحظات:</strong> ${notes}</p>` : ''}
+            ${notes ? `<p><strong>ملاحظات:</strong> ${htmlEscape(notes)}</p>` : ''}
           </div>
         `
       });
@@ -134,7 +112,7 @@ router.post('/', (req,res,next)=>req.headers.authorization?protect(req,res,next)
 
   } catch (error) {
     console.error('❌ Create Order Error:', error);
-    res.status(500).json({ success: false, message: 'حدث خطأ أثناء حفظ الطلب' });
+    res.status(error.status||500).json({ success: false, message: error.status?error.message:'حدث خطأ أثناء حفظ الطلب' });
   }
 });
 
@@ -167,33 +145,22 @@ router.put('/admin/orders/:id/status', protect, admin, async (req, res) => {
       return res.status(400).json({ success: false, message: 'حالة غير صالحة' });
     }
 
-    const order = await Order.findByIdAndUpdate(id, { status }, { new: true });
-    if (!order) return res.status(404).json({ success: false, message: 'الطلب غير موجود' });
-
+    const order = await updatePurchaseStatus(id,status);
     console.log(`🔄 Order ${order.orderId} status -> ${status}`);
     res.json({ success: true, order });
   } catch (error) {
     console.error('❌ Update Status Error:', error);
-    res.status(500).json({ success: false, message: 'فشل التحديث' });
+    res.status(error.status||500).json({ success: false, message: error.status?error.message:'فشل التحديث' });
   }
 });
 
 // ==========================================
 // 4. حذف طلب (للأدمن)
 // ==========================================
-router.delete('/admin/orders/:id', protect, admin, async (req, res) => {
-  try {
-    const deleted = await Order.findByIdAndDelete(req.params.id);
-    if (!deleted) return res.status(404).json({ success: false, message: 'غير موجود' });
-    
-    res.json({ success: true, message: 'تم الحذف بنجاح' });
-  } catch (error) {
-    res.status(500).json({ success: false, message: 'فشل الحذف' });
-  }
-});
+router.delete('/admin/orders/:id', protect, admin, (req,res)=>res.status(409).json({success:false,message:'الطلبات محفوظة في الأرشيف. غيّر الحالة بدلاً من الحذف.'}));
 
 router.get('/my',protect,async(req,res,next)=>{
- try{res.set('Cache-Control','no-store').json({success:true,orders:await Order.find({user:req.user._id}).sort({createdAt:-1})});}catch(e){next(e)}
+ try{res.set('Cache-Control','no-store').json({success:true,orders:await Order.find({user:req.user._id}).select('-accounting -inventoryState').sort({createdAt:-1})});}catch(e){next(e)}
 });
 router.get('/track/:orderId',async(req,res,next)=>{
  try{
@@ -207,7 +174,8 @@ router.get('/:orderId',optionalAuth,async(req,res,next)=>{
   const lookup=req.params.orderId;
   const order=await Order.findOne(/^[a-f0-9]{24}$/i.test(lookup)?{$or:[{orderId:lookup},{_id:lookup}]}:{orderId:lookup});
   if(!order)return res.status(404).json({success:false,message:'الطلب غير موجود'});
-  if(req.user && (req.user.role==='admin'||String(order.user)===String(req.user._id))) return res.json({success:true,order});
+  if(req.user?.role==='admin')return res.json({success:true,order});
+  if(req.user&&String(order.user)===String(req.user._id)){const safe=order.toObject();delete safe.accounting;delete safe.inventoryState;return res.json({success:true,order:safe})}
   res.json({success:true,order:{orderId:order.orderId,status:order.status,createdAt:order.createdAt,items:[],total:undefined}});
  }catch(e){next(e)}
 });
